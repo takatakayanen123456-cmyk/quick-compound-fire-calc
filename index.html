@@ -1,0 +1,2765 @@
+<!DOCTYPE html>
+<html lang="ja" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>クイック複利＆配当FIREシミュレーター｜無料で登録不要の複利計算ツール</title>
+  <meta name="description" content="無料で登録不要の複利計算・配当FIREシミュレーター。税金やインフレ調整、配当再投資(DRIP)、2パターン比較、CSV出力、A4印刷に対応した軽量・完全オフライン対応のブラウザ計算ツールです。">
+  <meta name="robots" content="index, follow">
+  <!-- Google AdSense (審査有効化時はコメントアウト解除) -->
+  <!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8713063737815422" crossorigin="anonymous"></script> -->
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --primary: #0f766e;
+      --primary-hover: #0d9488;
+      --primary-light: #ccfbf1;
+      --accent: #2563eb;
+      --accent-light: #dbeafe;
+      --profit: #10b981;
+      --principal: #3b82f6;
+      --dividend: #f59e0b;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 16px 40px;
+    }
+
+    /* Header */
+    .app-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.3;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* iPhone Safari 自動ズーム防止: すべてのフォーム要素を 16px 以上に設定 */
+    input, select, textarea, button {
+      font-family: inherit;
+      font-size: 16px;
+      line-height: 1.4;
+      max-width: 100%;
+    }
+
+    select.lang-select, select.currency-select {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-alt);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.05s;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-outline:hover {
+      background: var(--surface-alt);
+      border-color: #cbd5e1;
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .btn-danger:hover {
+      background: #fee2e2;
+    }
+
+    .btn-sm {
+      padding: 8px 12px;
+      font-size: 16px;
+    }
+
+    /* Non-blocking Disclaimer Banner */
+    .disclaimer-bar {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      font-size: 0.85rem;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    /* AdSense Slot (審査前ダミー表示禁止) */
+    .ad-slot {
+      display: none;
+      width: 100%;
+      margin: 20px 0;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .ad-slot.ad-active {
+      display: block;
+      min-height: 90px;
+    }
+
+    /* Print Plan Name Field */
+    .plan-note-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .plan-note-wrap label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .plan-note-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .print-plan-heading {
+      display: none;
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 6px;
+    }
+
+    .print-meta {
+      display: none;
+      font-size: 0.85rem;
+      color: #334155;
+      margin-bottom: 12px;
+    }
+
+    /* Scenario Tabs & Comparison Layout */
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .preset-btn {
+      padding: 8px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .preset-btn:hover {
+      background: #99f6e4;
+    }
+
+    .preset-note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .badge-b {
+      background: var(--accent-light);
+      color: var(--accent);
+    }
+
+    /* Input Grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .field-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .field input, .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .field input:focus, .field select:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+    }
+
+    .return-notice {
+      background: #f0fdfa;
+      border-left: 4px solid var(--primary);
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      color: #115e59;
+      border-radius: 0 6px 6px 0;
+      margin-top: 12px;
+    }
+
+    /* Accordion */
+    details.accordion {
+      margin-top: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-alt);
+      overflow: hidden;
+    }
+
+    details.accordion summary {
+      padding: 12px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      list-style: none;
+      color: var(--primary);
+    }
+
+    details.accordion summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.accordion summary::after {
+      content: "＋";
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    details.accordion[open] summary::after {
+      content: "−";
+    }
+
+    .accordion-body {
+      padding: 14px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .fire-helper {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    .fire-helper-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+      margin-top: 8px;
+    }
+
+    /* Main Grid for Scenario A & B */
+    .scenarios-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .scenarios-grid.compare-active {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @media (max-width: 900px) {
+      .scenarios-grid.compare-active {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* KPI Results */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .kpi-box.kpi-hero {
+      background: linear-gradient(135deg, #0f766e, #0d9488);
+      color: #fff;
+      border: none;
+    }
+
+    .kpi-box.kpi-hero .kpi-label,
+    .kpi-box.kpi-hero .kpi-sub {
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .kpi-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      word-break: break-word;
+      line-height: 1.25;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .snowball-banner {
+      background: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      color: #065f46;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    /* Compare Highlight Banner */
+    .compare-summary {
+      background: #eff6ff;
+      border: 2px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .compare-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .diff-val {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    /* Pure CSS Bar Chart */
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .toggle-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface-alt);
+    }
+
+    .toggle-btn {
+      padding: 8px 14px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .toggle-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .chart-readout {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      min-height: 44px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .chart-scroll {
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+
+    .bar-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      height: 240px;
+      min-width: 100%;
+      padding: 10px 4px 28px;
+      border-bottom: 2px solid var(--border);
+      position: relative;
+    }
+
+    .bar-col {
+      flex: 1 0 18px;
+      max-width: 44px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .bar-col:hover .bar-stack,
+    .bar-col.selected .bar-stack {
+      filter: brightness(0.92);
+      outline: 2px solid var(--text);
+    }
+
+    .bar-stack {
+      width: 100%;
+      display: flex;
+      flex-direction: column-reverse;
+      border-radius: 4px 4px 0 0;
+      overflow: hidden;
+      transition: height 0.2s ease;
+    }
+
+    .seg-principal {
+      background: var(--principal);
+    }
+
+    .seg-profit {
+      background: var(--profit);
+    }
+
+    .seg-div {
+      background: var(--dividend);
+    }
+
+    .bar-label {
+      position: absolute;
+      bottom: -24px;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Action Toolbar */
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    /* Article & FAQ */
+    .article-section h2 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 10px;
+      border-bottom: 2px solid var(--primary-light);
+      padding-bottom: 6px;
+    }
+
+    .article-section h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 16px 0 8px;
+      color: var(--text);
+    }
+
+    .article-section p, .article-section li {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .article-section ul {
+      padding-left: 20px;
+      margin-bottom: 12px;
+    }
+
+    .faq-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: var(--surface-alt);
+    }
+
+    .faq-q {
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .faq-a {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    /* Footer */
+    .app-footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 16px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      background: var(--surface);
+      margin-top: 24px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      margin: 10px 0;
+    }
+
+    .footer-links a {
+      color: var(--primary);
+      text-decoration: underline;
+      font-weight: 600;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Print A4 Optimization */
+    @media print {
+      body {
+        background: #fff;
+        color: #000;
+        font-size: 11pt;
+      }
+      .app-header,
+      .ad-slot,
+      .preset-row,
+      .preset-note,
+      .action-bar,
+      .plan-note-wrap,
+      .article-section,
+      .toggle-group,
+      .btn,
+      .toast,
+      .no-print {
+        display: none !important;
+      }
+      .print-plan-heading,
+      .print-meta {
+        display: block !important;
+      }
+      .container {
+        max-width: 100%;
+        padding: 0;
+      }
+      .card {
+        box-shadow: none;
+        border: 1px solid #cbd5e1;
+        break-inside: avoid;
+        margin-bottom: 12px;
+        padding: 12px;
+      }
+      .kpi-box.kpi-hero {
+        background: #f1f5f9 !important;
+        color: #000 !important;
+        border: 1px solid #0f172a !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .kpi-box.kpi-hero .kpi-label,
+      .kpi-box.kpi-hero .kpi-sub {
+        color: #334155 !important;
+      }
+      .seg-principal, .seg-profit, .seg-div {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .bar-chart {
+        height: 180px;
+      }
+      @page {
+        size: A4;
+        margin: 12mm;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <h1 data-i18n="app_title">クイック複利＆配当FIREシミュレーター</h1>
+        <div class="brand-sub" data-i18n="app_subtitle">無料で登録不要の複利計算シミュレーション｜オフライン・サーバー送信ゼロ</div>
+      </div>
+      <div class="header-controls">
+        <select id="currencySelect" class="currency-select" aria-label="Currency">
+          <option value="JPY">¥ (JPY)</option>
+          <option value="USD">$ (USD)</option>
+          <option value="EUR">€ (EUR)</option>
+          <option value="GBP">£ (GBP)</option>
+        </select>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="auto">AUTO</option>
+          <option value="ja">日本語</option>
+          <option value="en">English</option>
+          <option value="zh">简体中文</option>
+          <option value="ko">한국어</option>
+          <option value="es">Español</option>
+          <option value="pt">Português</option>
+          <option value="fr">Français</option>
+          <option value="de">Deutsch</option>
+        </select>
+        <button type="button" id="headerShareBtn" class="btn btn-primary btn-sm" data-i18n="btn_share_tool">知人・同僚に紹介</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 印刷用見出し -->
+    <div id="printPlanHeading" class="print-plan-heading"></div>
+    <div id="printMeta" class="print-meta"></div>
+
+    <!-- 非ブロッキング免責バナー -->
+    <div class="disclaimer-bar" role="note">
+      <span>⚠️</span>
+      <span data-i18n="disclaimer_banner">本ツールは投資助言ではなく、試算結果は参考値です。将来の運用成果・税務上の適合性は保証されず、利用に伴う責任はユーザー自身に帰属します。</span>
+    </div>
+
+    <!-- 上部広告枠（審査前非表示） -->
+    <div class="ad-slot" id="ad-top"></div>
+
+    <!-- プラン名 / メモ欄（印刷時に見出しとして印字） -->
+    <div class="plan-note-wrap">
+      <label for="planNameInput" data-i18n="label_plan_name">プラン名 / メモ（任意・印刷時の見出しになります）</label>
+      <input type="text" id="planNameInput" class="plan-note-input" data-i18n-placeholder="ph_plan_name" placeholder="例：2045年FIRE計画（全世界株メイン）">
+    </div>
+
+    <!-- プリセット＆比較モード切替 -->
+    <div class="mode-bar">
+      <div class="preset-row">
+        <button type="button" class="preset-btn" data-preset="us" data-i18n="preset_us">米国株平均 (10%)</button>
+        <button type="button" class="preset-btn" data-preset="world" data-i18n="preset_world">全世界株 (7%)</button>
+        <button type="button" class="preset-btn" data-preset="dividend" data-i18n="preset_div">高配当FIRE (6%/配4%)</button>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" id="toggleCompareBtn" class="btn btn-outline btn-sm" data-i18n="btn_compare_toggle">2パターン比較 (A vs B)</button>
+        <button type="button" id="resetBtn" class="btn btn-danger btn-sm" data-i18n="btn_reset">条件リセット</button>
+      </div>
+    </div>
+    <p class="preset-note" data-i18n="preset_note">※プリセットの数値は過去の一般的な参考例であり、将来の利回りを保証するものではありません。</p>
+
+    <!-- 入力エリア（シナリオA / B） -->
+    <div id="scenariosGrid" class="scenarios-grid">
+      <!-- シナリオA -->
+      <section class="card" id="cardA">
+        <div class="card-title">
+          <span data-i18n="scenario_a_title">シナリオ A（基本プラン）</span>
+          <span class="badge">A</span>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="a_principal" data-i18n="label_principal">初期元本</label>
+            <input type="number" id="a_principal" min="0" step="any" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label for="a_monthly" data-i18n="label_monthly">毎月積立額</label>
+            <input type="number" id="a_monthly" min="0" step="any" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label for="a_return" data-i18n="label_return">想定年利 (%)</label>
+            <input type="number" id="a_return" min="0" max="100" step="0.1" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label for="a_years" data-i18n="label_years">運用期間 (年)</label>
+            <input type="number" id="a_years" min="1" max="100" step="1" inputmode="numeric">
+          </div>
+        </div>
+
+        <div class="return-notice" data-i18n="return_notice">※「想定年利」は配当を含むトータルリターンです。実質計算では経費率を自動で差し引きます。</div>
+
+        <details class="accordion">
+          <summary data-i18n="adv_settings_title">詳細設定（税金・インフレ・配当・FIRE逆算）</summary>
+          <div class="accordion-body">
+            <div class="form-grid">
+              <div class="field">
+                <label for="a_mer" data-i18n="label_mer">経費率 / 信託報酬 (%)</label>
+                <input type="number" id="a_mer" min="0" max="10" step="0.01" inputmode="decimal">
+              </div>
+              <div class="field">
+                <label for="a_freq" data-i18n="label_freq">複利計算頻度</label>
+                <select id="a_freq">
+                  <option value="monthly" data-i18n="opt_monthly">月次複利</option>
+                  <option value="annual" data-i18n="opt_annual">年次複利</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="a_timing" data-i18n="label_timing">積立タイミング</label>
+                <select id="a_timing">
+                  <option value="begin" data-i18n="opt_begin">月初払い（デフォルト）</option>
+                  <option value="end" data-i18n="opt_end">月末払い</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="a_stepup" data-i18n="label_stepup">積立額の年次増額率 (%)</label>
+                <input type="number" id="a_stepup" min="0" max="50" step="0.5" inputmode="decimal">
+              </div>
+              <div class="field">
+                <label for="a_inflation" data-i18n="label_inflation">インフレ率 (%)</label>
+                <input type="number" id="a_inflation" min="0" max="30" step="0.1" inputmode="decimal">
+              </div>
+              <div class="field">
+                <label for="a_tax" data-i18n="label_tax">利益・配当への税率 (%)</label>
+                <input type="number" id="a_tax" min="0" max="60" step="0.1" inputmode="decimal">
+              </div>
+              <div class="field">
+                <label for="a_div" data-i18n="label_div">想定配当利回り (%)</label>
+                <input type="number" id="a_div" min="0" max="30" step="0.1" inputmode="decimal">
+              </div>
+              <div class="field">
+                <label for="a_age" data-i18n="label_age">現在年齢（任意）</label>
+                <input type="number" id="a_age" min="0" max="100" step="1" inputmode="numeric">
+              </div>
+              <div class="field">
+                <label for="a_swr" data-i18n="label_swr">安全引出率 SWR (%)</label>
+                <input type="number" id="a_swr" min="0.5" max="20" step="0.1" inputmode="decimal">
+              </div>
+              <div class="field">
+                <label for="a_goal" data-i18n="label_goal">FIRE目標金額</label>
+                <input type="number" id="a_goal" min="0" step="any" inputmode="decimal">
+              </div>
+            </div>
+
+            <div class="checkbox-row">
+              <input type="checkbox" id="a_drip" checked>
+              <label for="a_drip" data-i18n="label_drip">配当再投資（DRIP）をONにする</label>
+            </div>
+
+            <div class="fire-helper">
+              <div style="font-weight:700; font-size:0.9rem;" data-i18n="fire_helper_title">生活費からFIRE目標額を自動逆算（支出 ÷ SWR%）</div>
+              <div class="fire-helper-row">
+                <div class="field" style="flex:1; min-width:140px;">
+                  <label for="a_expense_monthly" data-i18n="label_monthly_exp">目標の月間生活費</label>
+                  <input type="number" id="a_expense_monthly" min="0" step="any" inputmode="decimal">
+                </div>
+                <button type="button" id="a_calc_goal_btn" class="btn btn-primary btn-sm" data-i18n="btn_set_goal">目標額にセット</button>
+              </div>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- シナリオB（比較モード時のみ表示） -->
+      <section class="card hidden" id="cardB">
+        <div class="card-title">
+          <span data-i18n="scenario_b_title">シナリオ B（比較プラン）</span>
+          <span class="badge badge-b">B</span>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="b_principal" data-i18n="label_principal">初期元本</label>
+            <input type="number" id="b_principal" min="0" step="any" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label for="b_monthly" data-i18n="label_monthly">毎月積立額</label>
+            <input type="number" id="b_monthly" min="0" step="any" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label for="b_return" data-i18n="label_return">想定年利 (%)</label>
+            <input type="number" id="b_return" min="0" max="100" step="0.1" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label for="b_years" data-i18n="label_years">運用期間 (年)</label>
+            <input type="number" id="b_years" min="1" max="100" step="1" inputmode="numeric">
+          </div>
+        </div>
+
+        <details class="accordion">
+          <summary data-i18n="adv_settings_title">詳細設定（税金・インフレ・配当・FIRE逆算）</summary>
+          <div class="accordion-body">
+            <div class="form-grid">
+              <div class="field">
+                <label for="b_mer" data-i18n="label_mer">経費率 / 信託報酬 (%)</label>
+                <input type="number" id="b_mer" min="0" max="10" step="0.01" inputmode="decimal">
+              </div>
+              <div class="field">
+                <label for="b_inflation" data-i18n="label_inflation">インフレ率 (%)</label>
+                <input type="number" id="b_inflation" min="0" max="30" step="0.1" inputmode="decimal">
+              </div>
+              <div class="field">
+                <label for="b_tax" data-i18n="label_tax">利益・配当への税率 (%)</label>
+                <input type="number" id="b_tax" min="0" max="60" step="0.1" inputmode="decimal">
+              </div>
+              <div class="field">
+                <label for="b_div" data-i18n="label_div">想定配当利回り (%)</label>
+                <input type="number" id="b_div" min="0" max="30" step="0.1" inputmode="decimal">
+              </div>
+              <div class="field">
+                <label for="b_swr" data-i18n="label_swr">安全引出率 SWR (%)</label>
+                <input type="number" id="b_swr" min="0.5" max="20" step="0.1" inputmode="decimal">
+              </div>
+            </div>
+            <div class="checkbox-row">
+              <input type="checkbox" id="b_drip" checked>
+              <label for="b_drip" data-i18n="label_drip">配当再投資（DRIP）をONにする</label>
+            </div>
+          </div>
+        </details>
+      </section>
+    </div>
+
+    <!-- 2パターン比較サマリー（比較モード時） -->
+    <section id="compareSummary" class="compare-summary hidden">
+      <div style="font-weight:800; font-size:1.1rem; color:var(--accent);" data-i18n="compare_result_title">シナリオ A vs シナリオ B 比較差額</div>
+      <div class="compare-summary-grid">
+        <div>
+          <div class="kpi-label" data-i18n="compare_diff_final">最終資産の差額 (B − A)</div>
+          <div id="diffFinalVal" class="diff-val">-</div>
+        </div>
+        <div>
+          <div class="kpi-label" data-i18n="compare_diff_income">年間不労所得(SWR目安)の差額 (B − A)</div>
+          <div id="diffIncomeVal" class="diff-val">-</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 計算結果カード -->
+    <section class="card" id="resultCard">
+      <div class="card-title">
+        <span data-i18n="result_title">シミュレーション結果（シナリオ A）</span>
+      </div>
+
+      <div id="snowballBanner" class="snowball-banner hidden"></div>
+
+      <div class="kpi-grid">
+        <div class="kpi-box kpi-hero">
+          <div class="kpi-label" data-i18n="res_nominal_final">名目最終資産</div>
+          <div id="resNominalFinal" class="kpi-value">-</div>
+          <div id="resRealSub" class="kpi-sub">-</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label" data-i18n="res_after_tax">税引後手取り目安</div>
+          <div id="resAfterTax" class="kpi-value">-</div>
+          <div id="resPrincipalProfit" class="kpi-sub">-</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label" data-i18n="res_swr">SWR取り崩し可能額（実質）</div>
+          <div id="resSwrAnnual" class="kpi-value">-</div>
+          <div id="resSwrMonthly" class="kpi-sub">-</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label" data-i18n="res_dividend">年間 / 月間 配当目安</div>
+          <div id="resDivAnnual" class="kpi-value">-</div>
+          <div id="resDivCash" class="kpi-sub">-</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label" data-i18n="res_fire_eta">FIRE目標達成まで</div>
+          <div id="resFireEta" class="kpi-value" style="font-size:1.25rem;">-</div>
+          <div id="resFireAge" class="kpi-sub">-</div>
+        </div>
+      </div>
+
+      <!-- 純CSS 年別資産推移バーチャート -->
+      <div class="chart-header">
+        <h3 style="font-size:1rem; font-weight:700;" data-i18n="chart_title">年別資産推移グラフ</h3>
+        <div class="toggle-group" role="group" aria-label="Chart Mode">
+          <button type="button" id="chartModeNominal" class="toggle-btn active" data-i18n="chart_nominal">名目値</button>
+          <button type="button" id="chartModeReal" class="toggle-btn" data-i18n="chart_real">インフレ調整後</button>
+        </div>
+      </div>
+
+      <div id="chartReadout" class="chart-readout" data-i18n="chart_tap_hint">バーをタップまたはホバーすると各年の詳細が表示されます。</div>
+
+      <div class="chart-legend">
+        <span class="legend-item"><span class="legend-dot" style="background:var(--principal);"></span><span data-i18n="legend_principal">元本</span></span>
+        <span class="legend-item"><span class="legend-dot" style="background:var(--profit);"></span><span data-i18n="legend_profit">運用益</span></span>
+        <span class="legend-item" id="legendDivWrap"><span class="legend-dot" style="background:var(--dividend);"></span><span data-i18n="legend_div">累計受取配当(現金)</span></span>
+      </div>
+
+      <div class="chart-scroll">
+        <div id="barChart" class="bar-chart" aria-label="Asset Growth Chart"></div>
+      </div>
+
+      <!-- アクションボタン -->
+      <div class="action-bar">
+        <button type="button" id="copyResultBtn" class="btn btn-outline btn-sm" data-i18n="btn_copy_result">結果をコピー</button>
+        <button type="button" id="csvBtn" class="btn btn-outline btn-sm" data-i18n="btn_csv">CSVダウンロード</button>
+        <button type="button" id="printBtn" class="btn btn-outline btn-sm" data-i18n="btn_print">A4印刷 / PDF保存</button>
+        <button type="button" id="resultShareBtn" class="btn btn-primary btn-sm" data-i18n="btn_share_result">条件付きURLを共有</button>
+      </div>
+    </section>
+
+    <!-- 中部広告枠（審査前非表示） -->
+    <div class="ad-slot" id="ad-mid"></div>
+
+    <!-- 解説記事・FAQ（AdSense審査対策・8言語連動） -->
+    <article class="card article-section">
+      <h2 data-i18n="art_h2">複利計算シミュレーションと配当FIRE活用ガイド</h2>
+      <p data-i18n="art_p1">「クイック複利＆配当FIREシミュレーター」は、無料で登録不要の複利計算シミュレーションを求める個人投資家・FIRE志向の方向けに設計された超軽量ツールです。証券口座の開設ポップアップやログインは一切なく、すべての計算と保存がブラウザ内（localStorage）で完結するため、プライバシー面でも安心してお使いいただけます。</p>
+
+      <h3 data-i18n="art_h3_1">インフレ・税金・経費率を考慮する重要性</h3>
+      <p data-i18n="art_p2">積立投資の税金やインフレ調整もブラウザ上で手軽に計算できる本ツールは、名目金額だけでなく「インフレ調整後の実質購買力」や「売却時の一括課税後の手取り目安」を同時表示します。長期投資では0.1%の経費率（Expense Ratio / MER）やインフレ率が最終資産に大きな差を生むため、実質ベースでの把握が重要です。</p>
+
+      <h3 data-i18n="art_h3_2">配当再投資（DRIP）と2パターン比較の活用法</h3>
+      <p data-i18n="art_p3">完全オフラインで動作する配当FIRE計算機能により、DRIP（配当再投資）のON/OFFを切り替えて「現金配当を積み上げるケース」と「複利で増やすケース」を比較できます。また2パターン比較モードでシナリオAとBの最終資産差額・年間不労所得差額を即座に確認し、CSV出力やA4印刷で長期投資の複利グラフを記録として残せます。</p>
+
+      <h3 data-i18n="faq_title">よくある質問（FAQ）</h3>
+      <div class="faq-item">
+        <div class="faq-q" data-i18n="faq_q1">Q. 入力した資産データやメモは外部サーバーに送信されますか？</div>
+        <div class="faq-a" data-i18n="faq_a1">A. いいえ。すべての計算とデータ保存はお使いの端末のブラウザ内（localStorage）で行われ、運営者や外部サーバーへ送信されることは一切ありません。</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" data-i18n="faq_q2">Q. 「想定年利」には配当利回りを含めますか？</div>
+        <div class="faq-a" data-i18n="faq_a2">A. はい。想定年利は配当を含むトータルリターンとして扱います。DRIP OFF時は（想定年利 − 経費率 − 配当利回り）で元本が成長し、配当金は毎年税引後の現金として別枠で積み上がります。</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" data-i18n="faq_q3">Q. FIRE目標達成の逆算はどの基準で計算されますか？</div>
+        <div class="faq-a" data-i18n="faq_a3">A. インフレ率を設定している場合は「実質価値（インフレ調整後）」が目標金額に到達する時点を最大100年先まで自動計算します。</div>
+      </div>
+    </article>
+  </main>
+<footer class="app-footer">
+    <p data-i18n="footer_disclaimer">免責事項・利用規約：本ツールは情報提供を目的とした試算ツールであり、投資助言・税務助言を行うものではありません。計算結果の正確性・将来の運用成果・税務上の適合性について運営者は一切の保証をせず、利用に伴う損害やトラブルの責任はユーザー自身に帰属します。</p>
+    <div class="footer-links">
+      <a href="./privacy.html" data-i18n="privacy_link">プライバシーポリシー</a>
+    </div>
+    <p>© 2026 Quick Compound &amp; Dividend Calculator</p>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "qcd_fire_calc_v21";
+      const CURRENCY_SYMBOLS = { JPY: "¥", USD: "$", EUR: "€", GBP: "£" };
+
+      const I18N = {
+        ja: {
+          app_title: "クイック複利＆配当FIREシミュレーター",
+          app_subtitle: "無料で登録不要の複利計算シミュレーション｜オフライン・サーバー送信ゼロ",
+          btn_share_tool: "知人・同僚に紹介",
+          disclaimer_banner: "本ツールは投資助言ではなく、試算結果は参考値です。将来の運用成果・税務上の適合性は保証されず、利用に伴う責任はユーザー自身に帰属します。",
+          label_plan_name: "プラン名 / メモ（任意・印刷時の見出しになります）",
+          ph_plan_name: "例：2045年FIRE計画（全世界株メイン）",
+          preset_us: "米国株平均 (10%)",
+          preset_world: "全世界株 (7%)",
+          preset_div: "高配当FIRE (6%/配4%)",
+          btn_compare_toggle: "2パターン比較 (A vs B)",
+          btn_compare_close: "比較モードを閉じる",
+          btn_reset: "条件リセット",
+          preset_note: "※プリセットの数値は過去の一般的な参考例であり、将来の利回りを保証するものではありません。",
+          scenario_a_title: "シナリオ A（基本プラン）",
+          scenario_b_title: "シナリオ B（比較プラン）",
+          label_principal: "初期元本",
+          label_monthly: "毎月積立額",
+          label_return: "想定年利 (%)",
+          label_years: "運用期間 (年)",
+          return_notice: "※「想定年利」は配当を含むトータルリターンです。実質計算では経費率を自動で差し引きます。",
+          adv_settings_title: "詳細設定（税金・インフレ・配当・FIRE逆算）",
+          label_mer: "経費率 / 信託報酬 (%)",
+          label_freq: "複利計算頻度",
+          opt_monthly: "月次複利",
+          opt_annual: "年次複利",
+          label_timing: "積立タイミング",
+          opt_begin: "月初払い（デフォルト）",
+          opt_end: "月末払い",
+          label_stepup: "積立額の年次増額率 (%)",
+          label_inflation: "インフレ率 (%)",
+          label_tax: "利益・配当への税率 (%)",
+          label_div: "想定配当利回り (%)",
+          label_age: "現在年齢（任意）",
+          label_swr: "安全引出率 SWR (%)",
+          label_goal: "FIRE目標金額",
+          label_drip: "配当再投資（DRIP）をONにする",
+          fire_helper_title: "生活費からFIRE目標額を自動逆算（支出 ÷ SWR%）",
+          label_monthly_exp: "目標の月間生活費",
+          btn_set_goal: "目標額にセット",
+          compare_result_title: "シナリオ A vs シナリオ B 比較差額",
+          compare_diff_final: "最終資産の差額 (B − A)",
+          compare_diff_income: "年間不労所得(SWR目安)の差額 (B − A)",
+          result_title: "シミュレーション結果（シナリオ A）",
+          res_nominal_final: "名目最終資産",
+          res_real_prefix: "インフレ調整後（実質）:",
+          res_after_tax: "税引後手取り目安",
+          res_pp_fmt: "元本 {p} / 運用益 {g}",
+          res_swr: "SWR取り崩し可能額（実質）",
+          res_swr_month_fmt: "月間目安: {m} ({r}%ルール)",
+          res_dividend: "年間 / 月間 配当目安",
+          res_div_cash_fmt: "月間 {m}｜累計受取配当(現金): {c}",
+          res_fire_eta: "FIRE目標達成まで",
+          res_fire_reached: "{y}年{m}ヶ月",
+          res_fire_age: "達成年齢の目安: {a}歳{m}ヶ月",
+          res_fire_unreached: "設定条件では100年以内に未達",
+          res_fire_no_goal: "目標額を設定すると逆算します",
+          res_fire_basis_real: "※実質価値ベースで逆算",
+          snowball_msg: "雪だるま効果（転換点）：{y}年目に年間運用益が年間積立額を上回ります！",
+          chart_title: "年別資産推移グラフ",
+          chart_nominal: "名目値",
+          chart_real: "インフレ調整後",
+          chart_tap_hint: "バーをタップまたはホバーすると各年の詳細が表示されます。",
+          chart_readout_fmt: "{y}年目｜元本: {p} / 運用益: {g} / 配当現金: {d} / 合計: {t}",
+          legend_principal: "元本",
+          legend_profit: "運用益",
+          legend_div: "累計受取配当(現金)",
+          btn_copy_result: "結果をコピー",
+          btn_csv: "CSVダウンロード",
+          btn_print: "A4印刷 / PDF保存",
+          btn_share_result: "条件付きURLを共有",
+          art_h2: "複利計算シミュレーションと配当FIRE活用ガイド",
+          art_p1: "「クイック複利＆配当FIREシミュレーター」は、無料で登録不要の複利計算シミュレーションを求める個人投資家・FIRE志向の方向けに設計された超軽量ツールです。証券口座の開設ポップアップやログインは一切なく、すべての計算と保存がブラウザ内（localStorage）で完結するため、プライバシー面でも安心してお使いいただけます。",
+          art_h3_1: "インフレ・税金・経費率を考慮する重要性",
+          art_p2: "積立投資の税金やインフレ調整もブラウザ上で手軽に計算できる本ツールは、名目金額だけでなく「インフレ調整後の実質購買力」や「売却時の一括課税後の手取り目安」を同時表示します。長期投資では0.1%の経費率（Expense Ratio / MER）やインフレ率が最終資産に大きな差を生むため、実質ベースでの把握が重要です。",
+          art_h3_2: "配当再投資（DRIP）と2パターン比較の活用法",
+          art_p3: "完全オフラインで動作する配当FIRE計算機能により、DRIP（配当再投資）のON/OFFを切り替えて「現金配当を積み上げるケース」と「複利で増やすケース」を比較できます。また2パターン比較モードでシナリオAとBの最終資産差額・年間不労所得差額を即座に確認し、CSV出力やA4印刷で長期投資の複利グラフを記録として残せます。",
+          faq_title: "よくある質問（FAQ）",
+          faq_q1: "Q. 入力した資産データやメモは外部サーバーに送信されますか？",
+          faq_a1: "A. いいえ。すべての計算とデータ保存はお使いの端末のブラウザ内（localStorage）で行われ、運営者や外部サーバーへ送信されることは一切ありません。",
+          faq_q2: "Q. 「想定年利」には配当利回りを含めますか？",
+          faq_a2: "A. はい。想定年利は配当を含むトータルリターンとして扱います。DRIP OFF時は（想定年利 − 経費率 − 配当利回り）で元本が成長し、配当金は毎年税引後の現金として別枠で積み上がります。",
+          faq_q3: "Q. FIRE目標達成の逆算はどの基準で計算されますか？",
+          faq_a3: "A. インフレ率を設定している場合は「実質価値（インフレ調整後）」が目標金額に到達する時点を最大100年先まで自動計算します。",
+          footer_disclaimer: "免責事項・利用規約：本ツールは情報提供を目的とした試算ツールであり、投資助言・税務助言を行うものではありません。計算結果の正確性・将来の運用成果・税務上の適合性について運営者は一切の保証をせず、利用に伴う損害やトラブルの責任はユーザー自身に帰属します。",
+          privacy_link: "プライバシーポリシー",
+          toast_copied: "クリップボードにコピーしました",
+          toast_shared_url: "条件付きURLをコピーしました",
+          toast_goal_set: "FIRE目標額をセットしました",
+          toast_reset_done: "入力条件を初期値にリセットしました",
+          confirm_reset: "入力した条件とメモを初期値にリセットしますか？",
+          share_text: "登録不要・オフラインで使える複利＆配当FIREシミュレーター！この計算条件をチェック：",
+          year_suffix: "年",
+          print_date_label: "作成日: ",
+          csv_headers: "年数,累計元本,名目運用益,名目資産合計,実質価値(インフレ調整後),累計受取配当(現金税引後),年間運用益,年間積立額"
+        },
+        en: {
+          app_title: "Quick Compound & Dividend Calculator",
+          app_subtitle: "Free compound interest calculator with no sign up | Local & zero tracking",
+          btn_share_tool: "Share Tool",
+          disclaimer_banner: "This tool is for informational estimation only and not financial or tax advice. Future returns and tax outcomes are not guaranteed; you use this tool at your own risk.",
+          label_plan_name: "Plan Name / Note (Optional, printed as heading)",
+          ph_plan_name: "e.g. 2045 FIRE Plan (Global Index)",
+          preset_us: "US Market Avg (10%)",
+          preset_world: "Global Index (7%)",
+          preset_div: "Dividend FIRE (6%/Div 4%)",
+          btn_compare_toggle: "Compare A vs B",
+          btn_compare_close: "Close Comparison",
+          btn_reset: "Reset",
+          preset_note: "* Preset numbers are historical reference examples only and do not guarantee future performance.",
+          scenario_a_title: "Scenario A (Base Plan)",
+          scenario_b_title: "Scenario B (Comparison)",
+          label_principal: "Initial Principal",
+          label_monthly: "Monthly Contribution",
+          label_return: "Expected Annual Return (%)",
+          label_years: "Investment Horizon (Years)",
+          return_notice: "* Expected annual return is total return including dividends. Expense ratio (MER) is deducted automatically.",
+          adv_settings_title: "Advanced Settings (Tax, Inflation, Dividends, FIRE)",
+          label_mer: "Expense Ratio / MER (%)",
+          label_freq: "Compounding Frequency",
+          opt_monthly: "Monthly",
+          opt_annual: "Annual",
+          label_timing: "Contribution Timing",
+          opt_begin: "Beginning of Month (Default)",
+          opt_end: "End of Month",
+          label_stepup: "Annual Contribution Step-up (%)",
+          label_inflation: "Inflation Rate (%)",
+          label_tax: "Capital Gains & Div Tax Rate (%)",
+          label_div: "Dividend Yield (%)",
+          label_age: "Current Age (Optional)",
+          label_swr: "Safe Withdrawal Rate SWR (%)",
+          label_goal: "FIRE Target Amount",
+          label_drip: "Enable Dividend Reinvestment (DRIP)",
+          fire_helper_title: "Auto-calculate FIRE Target (Annual Spending ÷ SWR%)",
+          label_monthly_exp: "Target Monthly Spending",
+          btn_set_goal: "Set Target",
+          compare_result_title: "Scenario A vs B Comparison Difference",
+          compare_diff_final: "Final Balance Diff (B − A)",
+          compare_diff_income: "Annual SWR Income Diff (B − A)",
+          result_title: "Simulation Results (Scenario A)",
+          res_nominal_final: "Nominal Final Balance",
+          res_real_prefix: "Inflation-Adjusted (Real):",
+          res_after_tax: "Est. After-Tax Balance",
+          res_pp_fmt: "Principal {p} / Gain {g}",
+          res_swr: "SWR Sustainable Withdrawal (Real)",
+          res_swr_month_fmt: "Monthly est.: {m} ({r}% rule)",
+          res_dividend: "Est. Annual / Monthly Dividend",
+          res_div_cash_fmt: "Monthly {m} | Cumulative Cash Div: {c}",
+          res_fire_eta: "Time to FIRE Target",
+          res_fire_reached: "{y} yrs {m} mos",
+          res_fire_age: "Target Age: {a} yrs {m} mos",
+          res_fire_unreached: "Not reached within 100 years",
+          res_fire_no_goal: "Set a target to calculate ETA",
+          res_fire_basis_real: "* Calculated on real (inflation-adjusted) basis",
+          snowball_msg: "Snowball Tipping Point: Year {y} — annual investment gain exceeds annual contributions!",
+          chart_title: "Annual Asset Growth Chart",
+          chart_nominal: "Nominal",
+          chart_real: "Inflation-Adjusted",
+          chart_tap_hint: "Tap or hover any bar to inspect yearly details.",
+          chart_readout_fmt: "Year {y} | Principal: {p} / Gain: {g} / Cash Div: {d} / Total: {t}",
+          legend_principal: "Principal",
+          legend_profit: "Gain",
+          legend_div: "Cash Dividends",
+          btn_copy_result: "Copy Summary",
+          btn_csv: "Download CSV",
+          btn_print: "Print A4 / Save PDF",
+          btn_share_result: "Share Plan URL",
+          art_h2: "Guide to Compound Interest & Dividend FIRE Planning",
+          art_p1: "Quick Compound & Dividend Calculator is a free compound interest calculator with no sign up required. No brokerage popups, no login, and no server uploads—all calculations and settings stay locally in your browser storage.",
+          art_h3_1: "Why Inflation, Taxes, and Expense Ratios Matter",
+          art_p2: "Designed as an inflation- and tax-adjusted investment calculator, this tool displays both nominal value and real purchasing power alongside estimated after-tax take-home proceeds at liquidation. Even small fees (MER) dramatically impact long-term compounding.",
+          art_h3_2: "Using DRIP Toggle & Two-Scenario Comparison",
+          art_p3: "With our local-storage dividend FIRE calculator engine, toggle DRIP on or off to compare reinvested growth vs. cash dividends. You can also compare two compound interest scenarios side by side, export CSV spreadsheets, or use the printable A4 retirement savings view.",
+          faq_title: "Frequently Asked Questions (FAQ)",
+          faq_q1: "Q. Are my financial numbers or notes sent to any server?",
+          faq_a1: "A. No. Everything is calculated and saved strictly in your browser's localStorage with zero external transmission.",
+          faq_q2: "Q. Does Expected Annual Return include dividends?",
+          faq_a2: "A. Yes, it represents total return including dividends. When DRIP is OFF, price appreciation uses (Return − MER − Dividend Yield) while dividends accumulate separately as after-tax cash.",
+          faq_q3: "Q. How is the FIRE target ETA calculated?",
+          faq_a3: "A. When inflation is set, the calculator checks when your real (inflation-adjusted) balance reaches your target, capped at 100 years.",
+          footer_disclaimer: "Disclaimer & Terms: This calculator is strictly for informational estimation and does not constitute financial, investment, or tax advice. No warranty is made regarding accuracy or future outcomes.",
+          privacy_link: "Privacy Policy",
+          toast_copied: "Copied to clipboard",
+          toast_shared_url: "Shareable plan URL copied",
+          toast_goal_set: "FIRE target amount updated",
+          toast_reset_done: "Inputs reset to defaults",
+          confirm_reset: "Reset all inputs and notes to default values?",
+          share_text: "Try this free compound interest & dividend FIRE calculator (no sign up): ",
+          year_suffix: "Y",
+          print_date_label: "Generated: ",
+          csv_headers: "Year,Principal,NominalGain,NominalTotal,RealValue,CashDividendsAfterTax,AnnualGain,AnnualContribution"
+        },
+        zh: {
+          app_title: "快速复利与股息FIRE模拟器",
+          app_subtitle: "免费复利计算器免注册｜本地存储・零数据上传",
+          btn_share_tool: "分享工具",
+          disclaimer_banner: "本工具仅供参考估算，不构成投资或税务建议。不保证未来收益或税务适用性，使用风险由用户自行承担。",
+          label_plan_name: "计划名称 / 备注（可选，打印时显示为标题）",
+          ph_plan_name: "例如：2045年FIRE计划",
+          preset_us: "美股平均 (10%)",
+          preset_world: "全球指数 (7%)",
+          preset_div: "高股息FIRE (6%/股4%)",
+          btn_compare_toggle: "双方案对比 (A vs B)",
+          btn_compare_close: "关闭对比",
+          btn_reset: "重置条件",
+          preset_note: "※预设数值仅为历史参考示例，不保证未来回报。",
+          scenario_a_title: "方案 A（基准计划）",
+          scenario_b_title: "方案 B（对比计划）",
+          label_principal: "初始本金",
+          label_monthly: "每月定投",
+          label_return: "预期年化收益率 (%)",
+          label_years: "投资期限 (年)",
+          return_notice: "※预期年化收益率包含股息（总回报）。计算时将自动扣除费用率。",
+          adv_settings_title: "高级设置（税收・通胀・股息・FIRE）",
+          label_mer: "费用率 / 管理费 (%)",
+          label_freq: "复利频率",
+          opt_monthly: "按月复利",
+          opt_annual: "按年复利",
+          label_timing: "定投时间",
+          opt_begin: "月初投入（默认）",
+          opt_end: "月末投入",
+          label_stepup: "每年定投递增率 (%)",
+          label_inflation: "通胀率 (%)",
+          label_tax: "资本利得与股息税率 (%)",
+          label_div: "预期股息率 (%)",
+          label_age: "当前年龄（可选）",
+          label_swr: "安全提取率 SWR (%)",
+          label_goal: "FIRE目标金额",
+          label_drip: "开启股息再投资 (DRIP)",
+          fire_helper_title: "根据生活费反推FIRE目标（年支出 ÷ SWR%）",
+          label_monthly_exp: "目标月支出",
+          btn_set_goal: "设为目标",
+          compare_result_title: "方案 A 与 B 对比差额",
+          compare_diff_final: "最终资产差额 (B − A)",
+          compare_diff_income: "年被动收入差额 (B − A)",
+          result_title: "模拟结果（方案 A）",
+          res_nominal_final: "名义最终资产",
+          res_real_prefix: "通胀调整后（实际）:",
+          res_after_tax: "税后预估到手金额",
+          res_pp_fmt: "本金 {p} / 收益 {g}",
+          res_swr: "SWR可提取金额（实际）",
+          res_swr_month_fmt: "每月约: {m} ({r}%法则)",
+          res_dividend: "年 / 月股息估算",
+          res_div_cash_fmt: "每月 {m}｜累计现金股息: {c}",
+          res_fire_eta: "达成FIRE目标时间",
+          res_fire_reached: "{y}年{m}个月",
+          res_fire_age: "预计达成年龄: {a}岁{m}个月",
+          res_fire_unreached: "当前条件下100年内未达成",
+          res_fire_no_goal: "设置目标金额即可反推",
+          res_fire_basis_real: "※按实际购买力计算",
+          snowball_msg: "滚雪球转折点：第{y}年年度收益超过年度定投额！",
+          chart_title: "年度资产增长图表",
+          chart_nominal: "名义值",
+          chart_real: "通胀调整后",
+          chart_tap_hint: "点击或悬停柱状图查看各年详情。",
+          chart_readout_fmt: "第{y}年｜本金: {p} / 收益: {g} / 现金股息: {d} / 合计: {t}",
+          legend_principal: "本金",
+          legend_profit: "收益",
+          legend_div: "累计现金股息",
+          btn_copy_result: "复制结果",
+          btn_csv: "下载CSV",
+          btn_print: "A4打印 / PDF",
+          btn_share_result: "分享条件链接",
+          art_h2: "复利计算模拟与股息FIRE指南",
+          art_p1: "快速复利与股息FIRE模拟器是一款无需注册的免费在线复利计算工具。无广告弹窗干扰，所有计算与数据仅保存在本地浏览器中。",
+          art_h3_1: "为何要考虑通胀、税收和费用率",
+          art_p2: "本工具同时展示名义金额、通胀调整后的实际购买力以及税后预估金额，帮助您更真实地评估长期投资成果。",
+          art_h3_2: "DRIP开关与双方案对比",
+          art_p3: "通过DRIP（股息再投资）开关可对比现金分红与复利增长差异，支持双方案对比、CSV导出与A4打印。",
+          faq_title: "常见问题 (FAQ)",
+          faq_q1: "Q. 我的资产数据会上传到服务器吗？",
+          faq_a1: "A. 不会。所有数据仅保存在您的浏览器本地存储中。",
+          faq_q2: "Q. 预期年化收益率是否包含股息？",
+          faq_a2: "A. 是的，按总回报计算。关闭DRIP时，股息将作为税后现金单独累计。",
+          faq_q3: "Q. FIRE目标时间如何计算？",
+          faq_a3: "A. 默认以通胀调整后的实际价值进行反推，最高计算至100年。",
+          footer_disclaimer: "免责声明：本工具仅用于信息估算，不构成投资或税务建议。运营者不对结果准确性或未来收益作任何保证。",
+          privacy_link: "隐私政策",
+          toast_copied: "已复制到剪贴板",
+          toast_shared_url: "已复制分享链接",
+          toast_goal_set: "已设置FIRE目标金额",
+          toast_reset_done: "已重置为默认值",
+          confirm_reset: "确定要重置所有输入和备注吗？",
+          share_text: "推荐这款免注册离线复利与股息FIRE计算器：",
+          year_suffix: "年",
+          print_date_label: "生成日期: ",
+          csv_headers: "年份,累计本金,名义收益,名义总额,实际价值,累计现金股息,年收益,年定投"
+        },
+        ko: {
+          app_title: "빠른 복리 & 배당 FIRE 계산기",
+          app_subtitle: "무료 복리 계산기 회원가입 없음 | 오프라인 로컬 저장",
+          btn_share_tool: "도구 공유",
+          disclaimer_banner: "본 도구는 투자 조언이 아닌 참고용 시뮬레이션입니다. 미래 수익 및 세무 적합성은 보장되지 않습니다.",
+          label_plan_name: "플랜명 / 메모 (인쇄 시 제목 표시)",
+          ph_plan_name: "예: 2045년 FIRE 계획",
+          preset_us: "미국주식 평균 (10%)",
+          preset_world: "전세계 지수 (7%)",
+          preset_div: "고배당 FIRE (6%/배4%)",
+          btn_compare_toggle: "2개 비교 (A vs B)",
+          btn_compare_close: "비교 닫기",
+          btn_reset: "초기화",
+          preset_note: "※프리셋 수치는 과거 참고 예시이며 미래 수익을 보장하지 않습니다.",
+          scenario_a_title: "시나리오 A (기본)",
+          scenario_b_title: "시나리오 B (비교)",
+          label_principal: "초기 원금",
+          label_monthly: "월 적립금",
+          label_return: "예상 연수익률 (%)",
+          label_years: "투자 기간 (년)",
+          return_notice: "※예상 연수익률은 배당을 포함한 총수익률이며 보수율이 자동 차감됩니다.",
+          adv_settings_title: "상세 설정 (세금·인플레·배당·FIRE)",
+          label_mer: "운용보수율 (%)",
+          label_freq: "복리 주기",
+          opt_monthly: "월복리",
+          opt_annual: "연복리",
+          label_timing: "적립 시점",
+          opt_begin: "월초 (기본)",
+          opt_end: "월말",
+          label_stepup: "연간 적립금 증액률 (%)",
+          label_inflation: "인플레이션율 (%)",
+          label_tax: "양도/배당 세율 (%)",
+          label_div: "예상 배당률 (%)",
+          label_age: "현재 나이 (선택)",
+          label_swr: "안전인출률 SWR (%)",
+          label_goal: "FIRE 목표 금액",
+          label_drip: "배당 재투자(DRIP) 켜기",
+          fire_helper_title: "생활비로 FIRE 목표액 자동 계산 (연지출 ÷ SWR%)",
+          label_monthly_exp: "목표 월 생활비",
+          btn_set_goal: "목표 설정",
+          compare_result_title: "시나리오 A vs B 비교 차액",
+          compare_diff_final: "최종 자산 차이 (B − A)",
+          compare_diff_income: "연간 불로소득 차이 (B − A)",
+          result_title: "시뮬레이션 결과 (시나리오 A)",
+          res_nominal_final: "명목 최종 자산",
+          res_real_prefix: "인플레 조정(실질):",
+          res_after_tax: "세후 예상 수령액",
+          res_pp_fmt: "원금 {p} / 수익 {g}",
+          res_swr: "SWR 인출 가능액 (실질)",
+          res_swr_month_fmt: "월 예상: {m} ({r}% 룰)",
+          res_dividend: "연간 / 월간 배당 예상",
+          res_div_cash_fmt: "월 {m} | 누적 현금배당: {c}",
+          res_fire_eta: "FIRE 목표 달성까지",
+          res_fire_reached: "{y}년 {m}개월",
+          res_fire_age: "예상 달성 나이: {a}세 {m}개월",
+          res_fire_unreached: "100년 내 미달성",
+          res_fire_no_goal: "목표 금액 입력 시 계산",
+          res_fire_basis_real: "※실질 가치 기준 역산",
+          snowball_msg: "스노우볼 전환점: {y}년차에 연 수익이 연 적립금을 추월합니다!",
+          chart_title: "연도별 자산 추이 그래프",
+          chart_nominal: "명목값",
+          chart_real: "실질가치",
+          chart_tap_hint: "막대를 탭하거나 마우스를 올리면 상세 정보가 표시됩니다.",
+          chart_readout_fmt: "{y}년차 | 원금: {p} / 수익: {g} / 현금배당: {d} / 합계: {t}",
+          legend_principal: "원금",
+          legend_profit: "수익",
+          legend_div: "누적 현금배당",
+          btn_copy_result: "결과 복사",
+          btn_csv: "CSV 다운로드",
+          btn_print: "A4 인쇄 / PDF",
+          btn_share_result: "조건 URL 공유",
+          art_h2: "복리 계산 및 배당 FIRE 활용 가이드",
+          art_p1: "회원가입 없이 무료로 사용하는 초경량 복리·배당 FIRE 계산기입니다. 모든 계산과 저장은 브라우저 내에서만 처리됩니다.",
+          art_h3_1: "인플레이션·세금·보수율 반영의 중요성",
+          art_p2: "명목 금액뿐 아니라 인플레이션 조정 실질 구매력과 세후 수령액을 함께 확인하여 장기 투자 계획을 세울 수 있습니다.",
+          art_h3_2: "DRIP 및 2개 시나리오 비교",
+          art_p3: "배당 재투자 ON/OFF 비교와 시나리오 A/B 차액 확인, CSV 다운로드 및 A4 인쇄를 지원합니다.",
+          faq_title: "자주 묻는 질문 (FAQ)",
+          faq_q1: "Q. 입력한 데이터가 서버로 전송되나요?",
+          faq_a1: "A. 아니요. 브라우저 로컬 저장소에만 안전하게 저장됩니다.",
+          faq_q2: "Q. 예상 연수익률에 배당이 포함되나요?",
+          faq_a2: "A. 네, 배당 포함 총수익률 기준입니다.",
+          faq_q3: "Q. FIRE 달성 시점은 어떻게 계산하나요?",
+          faq_a3: "A. 인플레이션율 반영 실질 가치 기준으로 최대 100년까지 계산합니다.",
+          footer_disclaimer: "면책조항: 본 도구는 정보 제공 목적의 계산기이며 투자·세무 조언이 아닙니다.",
+          privacy_link: "개인정보처리방침",
+          toast_copied: "클립보드에 복사되었습니다",
+          toast_shared_url: "공유 URL이 복사되었습니다",
+          toast_goal_set: "FIRE 목표 금액이 설정되었습니다",
+          toast_reset_done: "기본값으로 초기화되었습니다",
+          confirm_reset: "모든 입력값과 메모를 초기화할까요?",
+          share_text: "무료·무가입 복리 & 배당 FIRE 계산기: ",
+          year_suffix: "년",
+          print_date_label: "작성일: ",
+          csv_headers: "연차,누적원금,명목수익,명목합계,실질가치,누적현금배당,연간수익,연간적립금"
+        },
+        es: {
+          app_title: "Calculadora de Interés Compuesto y Dividendos FIRE",
+          app_subtitle: "Gratis y sin registro | Local y sin envíos a servidores",
+          btn_share_tool: "Compartir",
+          disclaimer_banner: "Herramienta solo para estimaciones informativas; no es asesoría financiera ni fiscal.",
+          label_plan_name: "Nombre del plan / Nota (opcional)",
+          ph_plan_name: "Ej: Plan FIRE 2045",
+          preset_us: "Promedio EE.UU. (10%)",
+          preset_world: "Índice Global (7%)",
+          preset_div: "FIRE Dividendos (6%/4%)",
+          btn_compare_toggle: "Comparar A vs B",
+          btn_compare_close: "Cerrar comparación",
+          btn_reset: "Reiniciar",
+          preset_note: "* Los valores son ejemplos históricos de referencia, no garantías.",
+          scenario_a_title: "Escenario A (Base)",
+          scenario_b_title: "Escenario B (Comparación)",
+          label_principal: "Capital Inicial",
+          label_monthly: "Aporte Mensual",
+          label_return: "Rentabilidad Anual (%)",
+          label_years: "Horizonte (Años)",
+          return_notice: "* La rentabilidad incluye dividendos (retorno total). El gasto MER se descuenta automáticamente.",
+          adv_settings_title: "Ajustes Avanzados (Impuestos, Inflación, FIRE)",
+          label_mer: "Comisión / MER (%)",
+          label_freq: "Capitalización",
+          opt_monthly: "Mensual",
+          opt_annual: "Anual",
+          label_timing: "Momento del aporte",
+          opt_begin: "Inicio de mes",
+          opt_end: "Fin de mes",
+          label_stepup: "Aumento anual del aporte (%)",
+          label_inflation: "Inflación (%)",
+          label_tax: "Impuesto ganancias/dividendos (%)",
+          label_div: "Rentabilidad por dividendo (%)",
+          label_age: "Edad actual (opcional)",
+          label_swr: "Tasa retiro seguro SWR (%)",
+          label_goal: "Meta FIRE",
+          label_drip: "Reinversión de dividendos (DRIP)",
+          fire_helper_title: "Calcular meta FIRE (Gasto anual ÷ SWR%)",
+          label_monthly_exp: "Gasto mensual objetivo",
+          btn_set_goal: "Fijar meta",
+          compare_result_title: "Diferencia Escenario A vs B",
+          compare_diff_final: "Diferencia saldo final (B − A)",
+          compare_diff_income: "Diferencia ingreso anual SWR (B − A)",
+          result_title: "Resultados (Escenario A)",
+          res_nominal_final: "Saldo Final Nominal",
+          res_real_prefix: "Ajustado por inflación (Real):",
+          res_after_tax: "Est. Neto tras Impuestos",
+          res_pp_fmt: "Capital {p} / Ganancia {g}",
+          res_swr: "Retiro SWR anual (Real)",
+          res_swr_month_fmt: "Mensual est.: {m} ({r}%)",
+          res_dividend: "Dividendo anual / mensual est.",
+          res_div_cash_fmt: "Mensual {m} | Div. efectivo acum.: {c}",
+          res_fire_eta: "Tiempo hasta meta FIRE",
+          res_fire_reached: "{y} años {m} meses",
+          res_fire_age: "Edad estimada: {a} años {m} meses",
+          res_fire_unreached: "No alcanzado en 100 años",
+          res_fire_no_goal: "Define una meta para calcular",
+          res_fire_basis_real: "* Calculado en términos reales",
+          snowball_msg: "Efecto bola de nieve: en el año {y} la ganancia supera tus aportes anuales.",
+          chart_title: "Crecimiento Anual",
+          chart_nominal: "Nominal",
+          chart_real: "Real (Inflación)",
+          chart_tap_hint: "Toca o pasa el cursor sobre una barra.",
+          chart_readout_fmt: "Año {y} | Capital: {p} / Ganancia: {g} / Div.: {d} / Total: {t}",
+          legend_principal: "Capital",
+          legend_profit: "Ganancia",
+          legend_div: "Dividendos efectivo",
+          btn_copy_result: "Copiar resumen",
+          btn_csv: "Descargar CSV",
+          btn_print: "Imprimir A4 / PDF",
+          btn_share_result: "Compartir URL",
+          art_h2: "Guía de Interés Compuesto y FIRE",
+          art_p1: "Calculadora gratuita sin registro que guarda tus datos solo en tu navegador local.",
+          art_h3_1: "Inflación, impuestos y comisiones",
+          art_p2: "Visualiza tu poder adquisitivo real y el saldo neto estimado tras impuestos.",
+          art_h3_2: "DRIP y comparación A vs B",
+          art_p3: "Compara escenarios con dividendos reinvertidos o en efectivo, exporta CSV e imprime en A4.",
+          faq_title: "Preguntas Frecuentes (FAQ)",
+          faq_q1: "Q. ¿Mis datos se envían a algún servidor?",
+          faq_a1: "A. No, todo permanece en localStorage de tu navegador.",
+          faq_q2: "Q. ¿La rentabilidad incluye dividendos?",
+          faq_a2: "A. Sí, representa retorno total.",
+          faq_q3: "Q. ¿Cómo se calcula la meta FIRE?",
+          faq_a3: "A. En base real ajustada por inflación hasta un máximo de 100 años.",
+          footer_disclaimer: "Aviso legal: solo para fines informativos; sin garantía de resultados.",
+          privacy_link: "Política de Privacidad",
+          toast_copied: "Copiado al portapapeles",
+          toast_shared_url: "URL compartible copiada",
+          toast_goal_set: "Meta FIRE actualizada",
+          toast_reset_done: "Valores restablecidos",
+          confirm_reset: "¿Restablecer todos los valores?",
+          share_text: "Prueba esta calculadora gratuita de interés compuesto y FIRE: ",
+          year_suffix: "A",
+          print_date_label: "Fecha: ",
+          csv_headers: "Año,Capital,GananciaNominal,TotalNominal,ValorReal,DividendosEfectivo,GananciaAnual,AporteAnual"
+        },
+        pt: {
+          app_title: "Calculadora de Juros Compostos e Dividendos FIRE",
+          app_subtitle: "Grátis e sem cadastro | Armazenamento local",
+          btn_share_tool: "Compartilhar",
+          disclaimer_banner: "Ferramenta apenas informativa; não constitui aconselhamento financeiro ou tributário.",
+          label_plan_name: "Nome do plano / Nota (opcional)",
+          ph_plan_name: "Ex: Plano FIRE 2045",
+          preset_us: "Média EUA (10%)",
+          preset_world: "Índice Global (7%)",
+          preset_div: "FIRE Dividendos (6%/4%)",
+          btn_compare_toggle: "Comparar A vs B",
+          btn_compare_close: "Fechar comparação",
+          btn_reset: "Redefinir",
+          preset_note: "* Valores apenas para referência histórica.",
+          scenario_a_title: "Cenário A (Base)",
+          scenario_b_title: "Cenário B (Comparação)",
+          label_principal: "Capital Inicial",
+          label_monthly: "Aporte Mensal",
+          label_return: "Retorno Anual (%)",
+          label_years: "Prazo (Anos)",
+          return_notice: "* O retorno inclui dividendos (retorno total). Taxa MER deduzida automaticamente.",
+          adv_settings_title: "Configurações Avançadas (Impostos, Inflação, FIRE)",
+          label_mer: "Taxa / MER (%)",
+          label_freq: "Capitalização",
+          opt_monthly: "Mensal",
+          opt_annual: "Anual",
+          label_timing: "Momento do aporte",
+          opt_begin: "Início do mês",
+          opt_end: "Fim do mês",
+          label_stepup: "Aumento anual do aporte (%)",
+          label_inflation: "Inflação (%)",
+          label_tax: "Imposto sobre ganho/div. (%)",
+          label_div: "Dividend Yield (%)",
+          label_age: "Idade atual (opcional)",
+          label_swr: "Taxa retirada segura SWR (%)",
+          label_goal: "Meta FIRE",
+          label_drip: "Reinvestir dividendos (DRIP)",
+          fire_helper_title: "Calcular meta FIRE (Gasto anual ÷ SWR%)",
+          label_monthly_exp: "Gasto mensal alvo",
+          btn_set_goal: "Definir meta",
+          compare_result_title: "Diferença Cenário A vs B",
+          compare_diff_final: "Diferença saldo final (B − A)",
+          compare_diff_income: "Diferença renda anual SWR (B − A)",
+          result_title: "Resultados (Cenário A)",
+          res_nominal_final: "Saldo Final Nominal",
+          res_real_prefix: "Ajustado pela inflação (Real):",
+          res_after_tax: "Est. Líquido após Impostos",
+          res_pp_fmt: "Principal {p} / Ganho {g}",
+          res_swr: "Retirada SWR anual (Real)",
+          res_swr_month_fmt: "Mensal est.: {m} ({r}%)",
+          res_dividend: "Dividendo anual / mensal est.",
+          res_div_cash_fmt: "Mensal {m} | Div. caixa acum.: {c}",
+          res_fire_eta: "Tempo até meta FIRE",
+          res_fire_reached: "{y} anos {m} meses",
+          res_fire_age: "Idade estimada: {a} anos {m} meses",
+          res_fire_unreached: "Não atingido em 100 anos",
+          res_fire_no_goal: "Defina uma meta para calcular",
+          res_fire_basis_real: "* Calculado em base real",
+          snowball_msg: "Efeito bola de neve: no ano {y} o ganho supera os aportes anuais!",
+          chart_title: "Evolução Anual",
+          chart_nominal: "Nominal",
+          chart_real: "Real (Inflação)",
+          chart_tap_hint: "Toque ou passe o mouse em uma barra.",
+          chart_readout_fmt: "Ano {y} | Principal: {p} / Ganho: {g} / Div.: {d} / Total: {t}",
+          legend_principal: "Principal",
+          legend_profit: "Ganho",
+          legend_div: "Dividendos em caixa",
+          btn_copy_result: "Copiar resumo",
+          btn_csv: "Baixar CSV",
+          btn_print: "Imprimir A4 / PDF",
+          btn_share_result: "Compartilhar URL",
+          art_h2: "Guia de Juros Compostos e FIRE",
+          art_p1: "Calculadora gratuita sem cadastro com dados salvos apenas no seu navegador.",
+          art_h3_1: "Inflação, impostos e taxas",
+          art_p2: "Acompanhe seu poder de compra real e o saldo líquido estimado.",
+          art_h3_2: "DRIP e comparação A vs B",
+          art_p3: "Compare cenários, exporte CSV e imprima em A4.",
+          faq_title: "Perguntas Frequentes (FAQ)",
+          faq_q1: "Q. Meus dados vão para algum servidor?",
+          faq_a1: "A. Não, tudo fica no localStorage do navegador.",
+          faq_q2: "Q. O retorno inclui dividendos?",
+          faq_a2: "A. Sim, é retorno total.",
+          faq_q3: "Q. Como é calculada a meta FIRE?",
+          faq_a3: "A. Em base real ajustada pela inflação, até 100 anos.",
+          footer_disclaimer: "Aviso: apenas estimativa informativa, sem garantia de resultados.",
+          privacy_link: "Política de Privacidade",
+          toast_copied: "Copiado",
+          toast_shared_url: "URL copiada",
+          toast_goal_set: "Meta FIRE definida",
+          toast_reset_done: "Valores redefinidos",
+          confirm_reset: "Redefinir todos os campos?",
+          share_text: "Confira esta calculadora gratuita de juros compostos e FIRE: ",
+          year_suffix: "A",
+          print_date_label: "Data: ",
+          csv_headers: "Ano,Principal,GanhoNominal,TotalNominal,ValorReal,DividendosCaixa,GanhoAnual,AporteAnual"
+        },
+        fr: {
+          app_title: "Calculateur Intérêts Composés & Dividendes FIRE",
+          app_subtitle: "Gratuit sans inscription | Local uniquement",
+          btn_share_tool: "Partager",
+          disclaimer_banner: "Outil d'estimation uniquement ; ne constitue pas un conseil financier ou fiscal.",
+          label_plan_name: "Nom du plan / Note (optionnel)",
+          ph_plan_name: "Ex : Plan FIRE 2045",
+          preset_us: "Moyenne US (10%)",
+          preset_world: "Indice Mondial (7%)",
+          preset_div: "FIRE Dividendes (6%/4%)",
+          btn_compare_toggle: "Comparer A vs B",
+          btn_compare_close: "Fermer comparaison",
+          btn_reset: "Réinitialiser",
+          preset_note: "* Exemples historiques indicatifs sans garantie.",
+          scenario_a_title: "Scénario A (Base)",
+          scenario_b_title: "Scénario B (Comparaison)",
+          label_principal: "Capital Initial",
+          label_monthly: "Versement Mensuel",
+          label_return: "Rendement Annuel (%)",
+          label_years: "Durée (Ans)",
+          return_notice: "* Rendement total incluant dividendes. Frais MER déduits automatiquement.",
+          adv_settings_title: "Paramètres Avancés (Impôts, Inflation, FIRE)",
+          label_mer: "Frais / MER (%)",
+          label_freq: "Fréquence",
+          opt_monthly: "Mensuelle",
+          opt_annual: "Annuelle",
+          label_timing: "Moment du versement",
+          opt_begin: "Début de mois",
+          opt_end: "Fin de mois",
+          label_stepup: "Hausse annuelle versement (%)",
+          label_inflation: "Inflation (%)",
+          label_tax: "Impôt gains/div. (%)",
+          label_div: "Rendement dividende (%)",
+          label_age: "Âge actuel (optionnel)",
+          label_swr: "Taux de retrait SWR (%)",
+          label_goal: "Objectif FIRE",
+          label_drip: "Réinvestir dividendes (DRIP)",
+          fire_helper_title: "Calculer objectif FIRE (Dépenses ÷ SWR%)",
+          label_monthly_exp: "Dépenses mensuelles",
+          btn_set_goal: "Appliquer",
+          compare_result_title: "Écart Scénario A vs B",
+          compare_diff_final: "Écart capital final (B − A)",
+          compare_diff_income: "Écart revenu annuel SWR (B − A)",
+          result_title: "Résultats (Scénario A)",
+          res_nominal_final: "Capital Final Nominal",
+          res_real_prefix: "Corrigé de l'inflation (Réel) :",
+          res_after_tax: "Est. Net après Impôts",
+          res_pp_fmt: "Capital {p} / Gain {g}",
+          res_swr: "Retrait SWR annuel (Réel)",
+          res_swr_month_fmt: "Mensuel est. : {m} ({r}%)",
+          res_dividend: "Dividende annuel / mensuel",
+          res_div_cash_fmt: "Mensuel {m} | Div. cumulés : {c}",
+          res_fire_eta: "Temps jusqu'à FIRE",
+          res_fire_reached: "{y} ans {m} mois",
+          res_fire_age: "Âge estimé : {a} ans {m} mois",
+          res_fire_unreached: "Non atteint en 100 ans",
+          res_fire_no_goal: "Définissez un objectif",
+          res_fire_basis_real: "* Base réelle (inflation incluse)",
+          snowball_msg: "Effet boule de neige : année {y}, les gains dépassent vos versements !",
+          chart_title: "Évolution Annuelle",
+          chart_nominal: "Nominal",
+          chart_real: "Réel (Inflation)",
+          chart_tap_hint: "Touchez ou survolez une barre.",
+          chart_readout_fmt: "An {y} | Capital : {p} / Gain : {g} / Div. : {d} / Total : {t}",
+          legend_principal: "Capital",
+          legend_profit: "Gain",
+          legend_div: "Dividendes cash",
+          btn_copy_result: "Copier résumé",
+          btn_csv: "Télécharger CSV",
+          btn_print: "Imprimer A4 / PDF",
+          btn_share_result: "Partager URL",
+          art_h2: "Guide Intérêts Composés & FIRE",
+          art_p1: "Calculateur gratuit sans inscription, 100% local dans votre navigateur.",
+          art_h3_1: "Inflation, impôts et frais",
+          art_p2: "Visualisez votre pouvoir d'achat réel et votre net estimé après impôts.",
+          art_h3_2: "DRIP et comparaison",
+          art_p3: "Comparez A et B, exportez en CSV et imprimez en A4.",
+          faq_title: "Questions Fréquentes (FAQ)",
+          faq_q1: "Q. Mes données sont-elles envoyées ?",
+          faq_a1: "R. Non, tout reste dans votre localStorage.",
+          faq_q2: "Q. Les dividendes sont-ils inclus ?",
+          faq_a2: "R. Oui, rendement total.",
+          faq_q3: "Q. Comment est calculé FIRE ?",
+          faq_a3: "R. En valeur réelle sur 100 ans max.",
+          footer_disclaimer: "Avertissement : estimation informative sans garantie.",
+          privacy_link: "Confidentialité",
+          toast_copied: "Copié",
+          toast_shared_url: "Lien copié",
+          toast_goal_set: "Objectif FIRE défini",
+          toast_reset_done: "Réinitialisé",
+          confirm_reset: "Tout réinitialiser ?",
+          share_text: "Calculateur gratuit intérêts composés & FIRE : ",
+          year_suffix: "A",
+          print_date_label: "Date : ",
+          csv_headers: "Année;Capital;GainNominal;TotalNominal;ValeurRéelle;DividendesCash;GainAnnuel;VersementAnnuel"
+        },
+        de: {
+          app_title: "Zinseszins- & Dividenden-FIRE-Rechner",
+          app_subtitle: "Kostenlos ohne Anmeldung | Lokal im Browser",
+          btn_share_tool: "Teilen",
+          disclaimer_banner: "Nur zur unverbindlichen Schätzung; keine Anlage- oder Steuerberatung.",
+          label_plan_name: "Planname / Notiz (optional)",
+          ph_plan_name: "z.B. FIRE-Plan 2045",
+          preset_us: "US-Markt (10%)",
+          preset_world: "Welt-Index (7%)",
+          preset_div: "Dividenden-FIRE (6%/4%)",
+          btn_compare_toggle: "Vergleich A vs B",
+          btn_compare_close: "Vergleich schließen",
+          btn_reset: "Zurücksetzen",
+          preset_note: "* Historische Beispielwerte ohne Gewähr.",
+          scenario_a_title: "Szenario A (Basis)",
+          scenario_b_title: "Szenario B (Vergleich)",
+          label_principal: "Startkapital",
+          label_monthly: "Monatliche Sparrate",
+          label_return: "Erwartete Rendite (%)",
+          label_years: "Anlagedauer (Jahre)",
+          return_notice: "* Rendite inkl. Dividenden (Total Return). Kostenquote (TER) wird abgezogen.",
+          adv_settings_title: "Erweiterte Einstellungen (Steuer, Inflation, FIRE)",
+          label_mer: "Kostenquote / TER (%)",
+          label_freq: "Verzinsung",
+          opt_monthly: "Monatlich",
+          opt_annual: "Jährlich",
+          label_timing: "Zahlungszeitpunkt",
+          opt_begin: "Monatsanfang",
+          opt_end: "Monatsende",
+          label_stepup: "Jährliche Dynamik (%)",
+          label_inflation: "Inflation (%)",
+          label_tax: "Steuersatz (%)",
+          label_div: "Dividendenrendite (%)",
+          label_age: "Aktuelles Alter (optional)",
+          label_swr: "Entnahmerate SWR (%)",
+          label_goal: "FIRE-Zielbetrag",
+          label_drip: "Dividenden reinvestieren (DRIP)",
+          fire_helper_title: "FIRE-Ziel berechnen (Jahresausgaben ÷ SWR%)",
+          label_monthly_exp: "Monatliche Ausgaben",
+          btn_set_goal: "Ziel setzen",
+          compare_result_title: "Differenz Szenario A vs B",
+          compare_diff_final: "Endkapital-Differenz (B − A)",
+          compare_diff_income: "Jährl. SWR-Differenz (B − A)",
+          result_title: "Ergebnisse (Szenario A)",
+          res_nominal_final: "Nominales Endkapital",
+          res_real_prefix: "Inflationsbereinigt (Real):",
+          res_after_tax: "Geschätzt nach Steuern",
+          res_pp_fmt: "Einzahlungen {p} / Gewinn {g}",
+          res_swr: "SWR-Entnahme jährlich (Real)",
+          res_swr_month_fmt: "Monatlich: {m} ({r}%-Regel)",
+          res_dividend: "Dividende jährl. / monatl.",
+          res_div_cash_fmt: "Monatl. {m} | Bar-Dividenden: {c}",
+          res_fire_eta: "Zeit bis FIRE-Ziel",
+          res_fire_reached: "{y} J. {m} M.",
+          res_fire_age: "Zielalter: {a} J. {m} M.",
+          res_fire_unreached: "In 100 Jahren nicht erreicht",
+          res_fire_no_goal: "Zielbetrag eingeben",
+          res_fire_basis_real: "* Inflationsbereinigt berechnet",
+          snowball_msg: "Schneeballeffekt: Ab Jahr {y} übersteigt der Gewinn die Jahressparrate!",
+          chart_title: "Jährliche Entwicklung",
+          chart_nominal: "Nominal",
+          chart_real: "Real (Inflation)",
+          chart_tap_hint: "Balken antippen für Details.",
+          chart_readout_fmt: "Jahr {y} | Einzahl.: {p} / Gewinn: {g} / Div.: {d} / Gesamt: {t}",
+          legend_principal: "Einzahlungen",
+          legend_profit: "Gewinn",
+          legend_div: "Bar-Dividenden",
+          btn_copy_result: "Kopieren",
+          btn_csv: "CSV herunterladen",
+          btn_print: "A4 drucken / PDF",
+          btn_share_result: "URL teilen",
+          art_h2: "Ratgeber Zinseszins & FIRE",
+          art_p1: "Kostenloser Rechner ohne Anmeldung; alle Daten bleiben lokal im Browser.",
+          art_h3_1: "Inflation, Steuern & TER",
+          art_p2: "Sehen Sie reale Kaufkraft und geschätztes Nettovermögen nach Steuern.",
+          art_h3_2: "DRIP & Vergleich",
+          art_p3: "Vergleichen Sie A vs B, exportieren Sie CSV oder drucken Sie in A4.",
+          faq_title: "Häufige Fragen (FAQ)",
+          faq_q1: "F. Werden Daten an Server gesendet?",
+          faq_a1: "A. Nein, alles bleibt in localStorage.",
+          faq_q2: "F. Sind Dividenden enthalten?",
+          faq_a2: "A. Ja, Total Return.",
+          faq_q3: "F. Wie wird FIRE berechnet?",
+          faq_a3: "A. Inflationsbereinigt bis max. 100 Jahre.",
+          footer_disclaimer: "Haftungsausschluss: Nur Schätzung, keine Gewähr.",
+          privacy_link: "Datenschutz",
+          toast_copied: "Kopiert",
+          toast_shared_url: "URL kopiert",
+          toast_goal_set: "FIRE-Ziel gesetzt",
+          toast_reset_done: "Zurückgesetzt",
+          confirm_reset: "Alle Eingaben zurücksetzen?",
+          share_text: "Kostenloser Zinseszins- & FIRE-Rechner: ",
+          year_suffix: "J",
+          print_date_label: "Datum: ",
+          csv_headers: "Jahr;Einzahlungen;NominalGewinn;NominalGesamt;RealWert;BarDividenden;Jahresgewinn;Jahressparrate"
+        }
+      };
+const DEFAULT_BY_LANG = {
+        ja: {
+          currency: "JPY",
+          a_principal: 1000000, a_monthly: 50000, a_return: 5, a_years: 20,
+          a_mer: 0.1, a_freq: "monthly", a_timing: "begin", a_stepup: 0,
+          a_inflation: 2, a_tax: 20.315, a_div: 2, a_age: 35, a_swr: 4,
+          a_goal: 60000000, a_drip: true, a_expense_monthly: 200000,
+          b_principal: 1000000, b_monthly: 50000, b_return: 7, b_years: 20,
+          b_mer: 0.05, b_inflation: 2, b_tax: 20.315, b_div: 2, b_swr: 4, b_drip: true
+        },
+        en: {
+          currency: "USD",
+          a_principal: 10000, a_monthly: 500, a_return: 7, a_years: 20,
+          a_mer: 0.05, a_freq: "monthly", a_timing: "begin", a_stepup: 0,
+          a_inflation: 2.5, a_tax: 15, a_div: 2, a_age: 30, a_swr: 4,
+          a_goal: 1000000, a_drip: true, a_expense_monthly: 3333,
+          b_principal: 10000, b_monthly: 700, b_return: 7, b_years: 20,
+          b_mer: 0.05, b_inflation: 2.5, b_tax: 15, b_div: 2, b_swr: 4, b_drip: true
+        }
+      };
+
+      const FIELD_IDS = [
+        "a_principal", "a_monthly", "a_return", "a_years", "a_mer", "a_freq",
+        "a_timing", "a_stepup", "a_inflation", "a_tax", "a_div", "a_age",
+        "a_swr", "a_goal", "a_drip", "a_expense_monthly",
+        "b_principal", "b_monthly", "b_return", "b_years", "b_mer",
+        "b_inflation", "b_tax", "b_div", "b_swr", "b_drip"
+      ];
+
+      let state = {
+        langPref: "auto",
+        currentLang: "ja",
+        currency: "JPY",
+        compareOpen: false,
+        chartMode: "nominal",
+        selectedYearIdx: -1,
+        lastResultA: null,
+        lastResultB: null
+      };
+
+      function getEl(id) {
+        return document.getElementById(id);
+      }
+
+      function clamp(val, min, max, fallback) {
+        const n = Number(val);
+        if (!Number.isFinite(n)) return fallback;
+        return Math.min(Math.max(n, min), max);
+      }
+
+      function detectLang() {
+        const nav = (navigator.language || "en").toLowerCase();
+        if (nav.startsWith("ja")) return "ja";
+        if (nav.startsWith("zh")) return "zh";
+        if (nav.startsWith("ko")) return "ko";
+        if (nav.startsWith("es")) return "es";
+        if (nav.startsWith("pt")) return "pt";
+        if (nav.startsWith("fr")) return "fr";
+        if (nav.startsWith("de")) return "de";
+        return "en";
+      }
+
+      function t(key) {
+        const dict = I18N[state.currentLang] || I18N.en;
+        return dict[key] !== undefined ? dict[key] : (I18N.en[key] || key);
+      }
+
+      function showToast(msg) {
+        const toast = getEl("toast");
+        toast.textContent = msg;
+        toast.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => toast.classList.remove("show"), 2600);
+      }
+
+      function formatMoney(val) {
+        const num = Number.isFinite(val) ? val : 0;
+        const lang = state.currentLang;
+        const cur = state.currency;
+        const sym = CURRENCY_SYMBOLS[cur] || "$";
+        const abs = Math.abs(num);
+        const sign = num < 0 ? "-" : "";
+
+        if (lang === "ja" && cur === "JPY") {
+          if (abs >= 1e8) return sign + (abs / 1e8).toFixed(2).replace(/\.00$/, "") + "億円";
+          if (abs >= 1e4) return sign + Math.round(abs / 1e4).toLocaleString("ja-JP") + "万円";
+          return sign + Math.round(abs).toLocaleString("ja-JP") + "円";
+        }
+        try {
+          return new Intl.NumberFormat(lang, {
+            style: "currency",
+            currency: cur,
+            maximumFractionDigits: abs >= 1000 ? 0 : 2
+          }).format(num);
+        } catch (e) {
+          return sign + sym + Math.round(abs).toLocaleString();
+        }
+      }
+
+      function formatCompact(val) {
+        const num = Number.isFinite(val) ? val : 0;
+        const lang = state.currentLang;
+        const cur = state.currency;
+        if (lang === "ja" && cur === "JPY") {
+          return formatMoney(num);
+        }
+        try {
+          return new Intl.NumberFormat(lang, {
+            style: "currency",
+            currency: cur,
+            notation: Math.abs(num) >= 10000 ? "compact" : "standard",
+            maximumFractionDigits: 2
+          }).format(num);
+        } catch (e) {
+          return formatMoney(num);
+        }
+      }
+
+      function getDefaultsForLang(lang) {
+        return lang === "ja" ? DEFAULT_BY_LANG.ja : DEFAULT_BY_LANG.en;
+      }
+
+      function applyDefaults(lang) {
+        const d = getDefaultsForLang(lang);
+        state.currency = d.currency;
+        getEl("currencySelect").value = d.currency;
+        FIELD_IDS.forEach((id) => {
+          const el = getEl(id);
+          if (!el || d[id] === undefined) return;
+          if (el.type === "checkbox") el.checked = Boolean(d[id]);
+          else el.value = d[id];
+        });
+      }
+
+      function readInputs(prefix) {
+        const g = (name) => getEl(prefix + "_" + name);
+        const principal = clamp(g("principal") ? g("principal").value : 0, 0, 1e12, 0);
+        const monthly = clamp(g("monthly") ? g("monthly").value : 0, 0, 1e10, 0);
+        const annualReturnPct = clamp(g("return") ? g("return").value : 5, 0, 100, 5);
+        const years = Math.round(clamp(g("years") ? g("years").value : 20, 1, 100, 20));
+        const merPct = clamp(g("mer") ? g("mer").value : 0, 0, 10, 0);
+        const freq = g("freq") ? g("freq").value : "monthly";
+        const timing = g("timing") ? g("timing").value : "begin";
+        const stepupPct = clamp(g("stepup") ? g("stepup").value : 0, 0, 50, 0);
+        const inflationPct = clamp(g("inflation") ? g("inflation").value : 0, 0, 30, 0);
+        const taxPct = clamp(g("tax") ? g("tax").value : 0, 0, 60, 0);
+        const divPct = clamp(g("div") ? g("div").value : 0, 0, 30, 0);
+        const ageRaw = g("age") ? g("age").value : "";
+        const age = ageRaw !== "" ? Math.round(clamp(ageRaw, 0, 100, 0)) : null;
+        const swrPct = clamp(g("swr") ? g("swr").value : 4, 0.5, 20, 4);
+        const goal = clamp(g("goal") ? g("goal").value : 0, 0, 1e13, 0);
+        const drip = g("drip") ? g("drip").checked : true;
+
+        return {
+          principal, monthly, annualReturnPct, years, merPct, freq,
+          timing, stepupPct, inflationPct, taxPct, divPct, age, swrPct, goal, drip
+        };
+      }
+
+      function simulate(p) {
+        const netTotalRate = Math.max(0, (p.annualReturnPct - p.merPct) / 100);
+        const divRate = Math.max(0, p.divPct / 100);
+        // 配当再投資OFF時は配当分を差し引いたキャピタルゲインのみ複利運用（下限クランプ）
+        const growthRate = p.drip ? netTotalRate : Math.max(0, netTotalRate - divRate);
+        const inflationRate = Math.max(0, p.inflationPct / 100);
+        const taxRate = Math.max(0, Math.min(0.6, p.taxPct / 100));
+        const stepupRate = Math.max(0, p.stepupPct / 100);
+        const swrRate = Math.max(0.005, p.swrPct / 100);
+
+        const maxSimYears = Math.max(p.years, p.goal > 0 ? 100 : p.years);
+        let balance = p.principal;
+        let principalTotal = p.principal;
+        let cashDivTotal = 0;
+        let currentMonthly = p.monthly;
+
+        const monthlyGrowth = p.freq === "monthly" ? growthRate / 12 : Math.pow(1 + growthRate, 1 / 12) - 1;
+        const annualGrowth = growthRate;
+
+        const rows = [];
+        let snowballYear = null;
+        let fireMonth = null;
+
+        for (let y = 1; y <= maxSimYears; y++) {
+          const yearStartBal = balance;
+          let yearContrib = 0;
+          let yearGain = 0;
+          let yearDivAfterTax = 0;
+
+          if (p.freq === "monthly") {
+            for (let m = 1; m <= 12; m++) {
+              if (p.timing === "begin") {
+                balance += currentMonthly;
+                principalTotal += currentMonthly;
+                yearContrib += currentMonthly;
+              }
+              const gain = balance * monthlyGrowth;
+              balance += gain;
+              yearGain += gain;
+
+              if (!p.drip && divRate > 0) {
+                const divMonthly = (balance * divRate) / 12;
+                const divNet = divMonthly * (1 - taxRate);
+                cashDivTotal += divNet;
+                yearDivAfterTax += divNet;
+              }
+
+              if (p.timing === "end") {
+                balance += currentMonthly;
+                principalTotal += currentMonthly;
+                yearContrib += currentMonthly;
+              }
+
+              if (fireMonth === null && p.goal > 0) {
+                const totalMonths = (y - 1) * 12 + m;
+                const infFactor = Math.pow(1 + inflationRate, totalMonths / 12);
+                const realCheck = (balance + cashDivTotal) / infFactor;
+                if (realCheck >= p.goal) {
+                  fireMonth = totalMonths;
+                }
+              }
+            }
+          } else {
+            // 年次複利
+            const annualContrib = currentMonthly * 12;
+            if (p.timing === "begin") {
+              balance += annualContrib;
+              principalTotal += annualContrib;
+              yearContrib += annualContrib;
+            }
+            yearGain = balance * annualGrowth;
+            balance += yearGain;
+            if (!p.drip && divRate > 0) {
+              const divNet = balance * divRate * (1 - taxRate);
+              cashDivTotal += divNet;
+              yearDivAfterTax += divNet;
+            }
+            if (p.timing === "end") {
+              balance += annualContrib;
+              principalTotal += annualContrib;
+              yearContrib += annualContrib;
+            }
+            if (fireMonth === null && p.goal > 0) {
+              const infFactor = Math.pow(1 + inflationRate, y);
+              const realCheck = (balance + cashDivTotal) / infFactor;
+              if (realCheck >= p.goal) {
+                fireMonth = y * 12;
+              }
+            }
+          }
+
+          if (snowballYear === null && y <= p.years && yearGain > yearContrib && yearContrib > 0) {
+            snowballYear = y;
+          }
+
+          if (y <= p.years) {
+            const infFactor = Math.pow(1 + inflationRate, y);
+            const nominalTotal = balance + cashDivTotal;
+            const nominalGain = Math.max(0, balance - principalTotal);
+            const realTotal = nominalTotal / infFactor;
+            rows.push({
+              year: y,
+              principal: principalTotal,
+              nominalGain,
+              nominalTotal,
+              realTotal,
+              realPrincipal: principalTotal / infFactor,
+              realGain: nominalGain / infFactor,
+              cashDiv: cashDivTotal,
+              realCashDiv: cashDivTotal / infFactor,
+              yearGain,
+              yearContrib,
+              yearDivAfterTax
+            });
+          }
+
+          currentMonthly *= (1 + stepupRate);
+        }
+
+        const last = rows[rows.length - 1];
+        const infFactorFinal = Math.pow(1 + inflationRate, p.years);
+        const afterTaxCapGain = last.nominalGain * (1 - taxRate);
+        const afterTaxTotal = last.principal + afterTaxCapGain + last.cashDiv;
+        const swrAnnualReal = last.realTotal * swrRate;
+        const swrMonthlyReal = swrAnnualReal / 12;
+        const estDivAnnual = last.nominalTotal * divRate * (p.drip ? 1 : (1 - taxRate));
+        const estDivMonthly = estDivAnnual / 12;
+
+        return {
+          inputs: p,
+          rows,
+          nominalFinal: last.nominalTotal,
+          realFinal: last.realTotal,
+          principalTotal: last.principal,
+          nominalGain: last.nominalGain,
+          cashDivTotal: last.cashDiv,
+          afterTaxTotal,
+          swrAnnualReal,
+          swrMonthlyReal,
+          estDivAnnual,
+          estDivMonthly,
+          snowballYear,
+          fireMonth,
+          infFactorFinal
+        };
+      }
+
+      function renderChart(res) {
+        const chart = getEl("barChart");
+        const readout = getEl("chartReadout");
+        const legendDiv = getEl("legendDivWrap");
+        if (!res || !res.rows.length) return;
+
+        const isReal = state.chartMode === "real";
+        legendDiv.style.display = res.inputs.drip ? "none" : "inline-flex";
+
+        let maxTotal = 1;
+        res.rows.forEach((r) => {
+          const val = isReal ? r.realTotal : r.nominalTotal;
+          if (val > maxTotal) maxTotal = val;
+        });
+
+        chart.innerHTML = "";
+        const stepLabel = res.rows.length > 30 ? 5 : (res.rows.length > 15 ? 2 : 1);
+
+        res.rows.forEach((r, idx) => {
+          const pVal = isReal ? r.realPrincipal : r.principal;
+          const gVal = isReal ? r.realGain : r.nominalGain;
+          const dVal = isReal ? r.realCashDiv : r.cashDiv;
+          const tVal = isReal ? r.realTotal : r.nominalTotal;
+
+          const col = document.createElement("div");
+          col.className = "bar-col" + (idx === state.selectedYearIdx ? " selected" : "");
+          col.setAttribute("tabindex", "0");
+
+          const stack = document.createElement("div");
+          stack.className = "bar-stack";
+          const totalPct = Math.max(2, (tVal / maxTotal) * 100);
+          stack.style.height = totalPct + "%";
+
+          const pSeg = document.createElement("div");
+          pSeg.className = "seg-principal";
+          pSeg.style.height = (tVal > 0 ? (pVal / tVal) * 100 : 0) + "%";
+
+          const gSeg = document.createElement("div");
+          gSeg.className = "seg-profit";
+          gSeg.style.height = (tVal > 0 ? (gVal / tVal) * 100 : 0) + "%";
+
+          stack.appendChild(pSeg);
+          stack.appendChild(gSeg);
+
+          if (!res.inputs.drip && dVal > 0) {
+            const dSeg = document.createElement("div");
+            dSeg.className = "seg-div";
+            dSeg.style.height = (tVal > 0 ? (dVal / tVal) * 100 : 0) + "%";
+            stack.appendChild(dSeg);
+          }
+
+          col.appendChild(stack);
+
+          if (r.year === 1 || r.year === res.rows.length || r.year % stepLabel === 0) {
+            const lbl = document.createElement("span");
+            lbl.className = "bar-label";
+            lbl.textContent = r.year + t("year_suffix");
+            col.appendChild(lbl);
+          }
+
+          const showDetail = () => {
+            state.selectedYearIdx = idx;
+            chart.querySelectorAll(".bar-col").forEach((c) => c.classList.remove("selected"));
+            col.classList.add("selected");
+            readout.textContent = t("chart_readout_fmt")
+              .replace("{y}", r.year)
+              .replace("{p}", formatCompact(pVal))
+              .replace("{g}", formatCompact(gVal))
+              .replace("{d}", formatCompact(dVal))
+              .replace("{t}", formatCompact(tVal));
+          };
+
+          col.addEventListener("mouseenter", showDetail);
+          col.addEventListener("click", showDetail);
+          col.addEventListener("focus", showDetail);
+          chart.appendChild(col);
+        });
+
+        const defaultIdx = state.selectedYearIdx >= 0 && state.selectedYearIdx < res.rows.length
+          ? state.selectedYearIdx
+          : res.rows.length - 1;
+        const dr = res.rows[defaultIdx];
+        if (dr) {
+          readout.textContent = t("chart_readout_fmt")
+            .replace("{y}", dr.year)
+            .replace("{p}", formatCompact(isReal ? dr.realPrincipal : dr.principal))
+            .replace("{g}", formatCompact(isReal ? dr.realGain : dr.nominalGain))
+            .replace("{d}", formatCompact(isReal ? dr.realCashDiv : dr.cashDiv))
+            .replace("{t}", formatCompact(isReal ? dr.realTotal : dr.nominalTotal));
+        }
+      }
+
+      function renderResults() {
+        const pA = readInputs("a");
+        const resA = simulate(pA);
+        state.lastResultA = resA;
+
+        getEl("resNominalFinal").textContent = formatMoney(resA.nominalFinal);
+        getEl("resRealSub").textContent = t("res_real_prefix") + " " + formatMoney(resA.realFinal);
+        getEl("resAfterTax").textContent = formatMoney(resA.afterTaxTotal);
+        getEl("resPrincipalProfit").textContent = t("res_pp_fmt")
+          .replace("{p}", formatCompact(resA.principalTotal))
+          .replace("{g}", formatCompact(resA.nominalGain));
+
+        getEl("resSwrAnnual").textContent = formatMoney(resA.swrAnnualReal);
+        getEl("resSwrMonthly").textContent = t("res_swr_month_fmt")
+          .replace("{m}", formatMoney(resA.swrMonthlyReal))
+          .replace("{r}", pA.swrPct);
+
+        getEl("resDivAnnual").textContent = formatMoney(resA.estDivAnnual);
+        getEl("resDivCash").textContent = t("res_div_cash_fmt")
+          .replace("{m}", formatMoney(resA.estDivMonthly))
+          .replace("{c}", formatCompact(resA.cashDivTotal));
+
+        if (pA.goal <= 0) {
+          getEl("resFireEta").textContent = t("res_fire_no_goal");
+          getEl("resFireAge").textContent = "";
+        } else if (resA.fireMonth === null) {
+          getEl("resFireEta").textContent = t("res_fire_unreached");
+          getEl("resFireAge").textContent = t("res_fire_basis_real");
+        } else {
+          const fy = Math.floor(resA.fireMonth / 12);
+          const fm = resA.fireMonth % 12;
+          getEl("resFireEta").textContent = t("res_fire_reached").replace("{y}", fy).replace("{m}", fm);
+          if (pA.age !== null) {
+            const targetAgeTotal = pA.age * 12 + resA.fireMonth;
+            getEl("resFireAge").textContent = t("res_fire_age")
+              .replace("{a}", Math.floor(targetAgeTotal / 12))
+              .replace("{m}", targetAgeTotal % 12);
+          } else {
+            getEl("resFireAge").textContent = t("res_fire_basis_real");
+          }
+        }
+
+        const sb = getEl("snowballBanner");
+        if (resA.snowballYear !== null) {
+          sb.textContent = t("snowball_msg").replace("{y}", resA.snowballYear);
+          sb.classList.remove("hidden");
+        } else {
+          sb.classList.add("hidden");
+        }
+
+        if (state.compareOpen) {
+          const pB = readInputs("b");
+          const resB = simulate(pB);
+          state.lastResultB = resB;
+          const diffFinal = resB.nominalFinal - resA.nominalFinal;
+          const diffInc = resB.swrAnnualReal - resA.swrAnnualReal;
+          const signF = diffFinal >= 0 ? "+" : "";
+          const signI = diffInc >= 0 ? "+" : "";
+          getEl("diffFinalVal").textContent = signF + formatMoney(diffFinal);
+          getEl("diffIncomeVal").textContent = signI + formatMoney(diffInc);
+        }
+
+        renderChart(resA);
+        updatePrintHeader();
+        saveToLocalStorage();
+      }
+
+      function updatePrintHeader() {
+        const plan = (getEl("planNameInput").value || "").trim();
+        const heading = getEl("printPlanHeading");
+        const meta = getEl("printMeta");
+        if (plan) {
+          heading.textContent = plan;
+          heading.style.display = "";
+        } else {
+          heading.textContent = "";
+          heading.style.display = "none";
+        }
+        const today = new Date().toLocaleDateString(state.currentLang);
+        meta.textContent = t("print_date_label") + today;
+      }
+
+      function saveToLocalStorage() {
+        try {
+          const data = {
+            langPref: state.langPref,
+            currency: state.currency,
+            compareOpen: state.compareOpen,
+            chartMode: state.chartMode,
+            planName: getEl("planNameInput").value || "",
+            fields: {}
+          };
+          FIELD_IDS.forEach((id) => {
+            const el = getEl(id);
+            if (!el) return;
+            data.fields[id] = el.type === "checkbox" ? el.checked : el.value;
+          });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (e) {
+          // シークレットモードや容量制限時もアプリを停止させない
+        }
+      }
+
+      function loadFromLocalStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return false;
+          const data = JSON.parse(raw);
+          if (!data || typeof data !== "object") return false;
+          if (data.langPref) state.langPref = data.langPref;
+          if (data.currency && CURRENCY_SYMBOLS[data.currency]) state.currency = data.currency;
+          if (typeof data.compareOpen === "boolean") state.compareOpen = data.compareOpen;
+          if (data.chartMode === "real" || data.chartMode === "nominal") state.chartMode = data.chartMode;
+          if (typeof data.planName === "string") getEl("planNameInput").value = data.planName;
+          if (data.fields && typeof data.fields === "object") {
+            FIELD_IDS.forEach((id) => {
+              const el = getEl(id);
+              if (!el || data.fields[id] === undefined) return;
+              if (el.type === "checkbox") el.checked = Boolean(data.fields[id]);
+              else el.value = data.fields[id];
+            });
+          }
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function loadFromUrlParams() {
+        const sp = new URLSearchParams(window.location.search);
+        if (![...sp.keys()].length) return false;
+        const map = [
+          ["p", "a_principal", 0, 1e12],
+          ["m", "a_monthly", 0, 1e10],
+          ["r", "a_return", 0, 100],
+          ["y", "a_years", 1, 100],
+          ["mer", "a_mer", 0, 10],
+          ["inf", "a_inflation", 0, 30],
+          ["tax", "a_tax", 0, 60],
+          ["div", "a_div", 0, 30],
+          ["swr", "a_swr", 0.5, 20],
+          ["goal", "a_goal", 0, 1e13]
+        ];
+        let applied = false;
+        map.forEach(([param, id, min, max]) => {
+          if (sp.has(param)) {
+            const val = clamp(sp.get(param), min, max, null);
+            if (val !== null) {
+              getEl(id).value = val;
+              applied = true;
+            }
+          }
+        });
+        if (sp.has("drip")) {
+          getEl("a_drip").checked = sp.get("drip") === "1";
+          applied = true;
+        }
+        if (sp.has("cur") && CURRENCY_SYMBOLS[sp.get("cur")]) {
+          state.currency = sp.get("cur");
+          applied = true;
+        }
+        return applied;
+      }
+
+      function buildShareUrl() {
+        const d = getDefaultsForLang(state.currentLang);
+        const p = readInputs("a");
+        const sp = new URLSearchParams();
+        if (state.currency !== d.currency) sp.set("cur", state.currency);
+        if (p.principal !== d.a_principal) sp.set("p", p.principal);
+        if (p.monthly !== d.a_monthly) sp.set("m", p.monthly);
+        if (p.annualReturnPct !== d.a_return) sp.set("r", p.annualReturnPct);
+        if (p.years !== d.a_years) sp.set("y", p.years);
+        if (p.merPct !== d.a_mer) sp.set("mer", p.merPct);
+        if (p.inflationPct !== d.a_inflation) sp.set("inf", p.inflationPct);
+        if (p.taxPct !== d.a_tax) sp.set("tax", p.taxPct);
+        if (p.divPct !== d.a_div) sp.set("div", p.divPct);
+        if (p.swrPct !== d.a_swr) sp.set("swr", p.swrPct);
+        if (p.goal !== d.a_goal) sp.set("goal", p.goal);
+        if (p.drip !== d.a_drip) sp.set("drip", p.drip ? "1" : "0");
+        const qs = sp.toString();
+        return window.location.origin + window.location.pathname + (qs ? "?" + qs : "");
+      }
+
+      function sharePlan() {
+        const url = buildShareUrl();
+        const text = t("share_text") + url;
+        if (navigator.share) {
+          navigator.share({ title: t("app_title"), text: t("share_text"), url }).catch(() => {});
+        } else {
+          copyText(text, t("toast_shared_url"));
+        }
+      }
+
+      function copyText(str, okMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(str).then(() => showToast(okMsg)).catch(() => fallbackCopy(str, okMsg));
+        } else {
+          fallbackCopy(str, okMsg);
+        }
+      }
+
+      function fallbackCopy(str, okMsg) {
+        const ta = document.createElement("textarea");
+        ta.value = str;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast(okMsg);
+        } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      function exportCsv() {
+        const res = state.lastResultA;
+        if (!res) return;
+        const semi = ["de", "fr", "es", "pt"].includes(state.currentLang);
+        const sep = semi ? ";" : ",";
+        const lines = [t("csv_headers").replace(/,/g, sep)];
+        res.rows.forEach((r) => {
+          lines.push([
+            r.year,
+            Math.round(r.principal),
+            Math.round(r.nominalGain),
+            Math.round(r.nominalTotal),
+            Math.round(r.realTotal),
+            Math.round(r.cashDiv),
+            Math.round(r.yearGain),
+            Math.round(r.yearContrib)
+          ].join(sep));
+        });
+        const bom = "\uFEFF";
+        const blob = new Blob([bom + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "compound_fire_simulation.csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function updateLanguage(langPref) {
+        state.langPref = langPref;
+        state.currentLang = langPref === "auto" ? detectLang() : langPref;
+        document.documentElement.lang = state.currentLang;
+        document.documentElement.dir = "ltr";
+        document.title = t("app_title") + " | " + t("app_subtitle");
+
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          el.textContent = t(key);
+        });
+        document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+          const key = el.getAttribute("data-i18n-placeholder");
+          el.setAttribute("placeholder", t(key));
+        });
+
+        getEl("toggleCompareBtn").textContent = state.compareOpen ? t("btn_compare_close") : t("btn_compare_toggle");
+        getEl("langSelect").value = state.langPref;
+        getEl("currencySelect").value = state.currency;
+        renderResults();
+      }
+
+      function applyCompareUi() {
+        const cardB = getEl("cardB");
+        const grid = getEl("scenariosGrid");
+        const sum = getEl("compareSummary");
+        if (state.compareOpen) {
+          cardB.classList.remove("hidden");
+          sum.classList.remove("hidden");
+          grid.classList.add("compare-active");
+          getEl("toggleCompareBtn").textContent = t("btn_compare_close");
+        } else {
+          cardB.classList.add("hidden");
+          sum.classList.add("hidden");
+          grid.classList.remove("compare-active");
+          getEl("toggleCompareBtn").textContent = t("btn_compare_toggle");
+        }
+      }
+
+      function init() {
+        const loadedStorage = loadFromLocalStorage();
+        const resolved = state.langPref === "auto" ? detectLang() : state.langPref;
+        if (!loadedStorage) {
+          applyDefaults(resolved);
+        }
+        loadFromUrlParams();
+        applyCompareUi();
+
+        if (state.chartMode === "real") {
+          getEl("chartModeReal").classList.add("active");
+          getEl("chartModeNominal").classList.remove("active");
+        }
+
+        // イベントバインド
+        getEl("langSelect").addEventListener("change", (e) => {
+          updateLanguage(e.target.value);
+        });
+        getEl("currencySelect").addEventListener("change", (e) => {
+          state.currency = e.target.value;
+          renderResults();
+        });
+        getEl("planNameInput").addEventListener("input", () => {
+          updatePrintHeader();
+          saveToLocalStorage();
+        });
+
+        FIELD_IDS.forEach((id) => {
+          const el = getEl(id);
+          if (!el) return;
+          el.addEventListener("input", renderResults);
+          el.addEventListener("change", renderResults);
+        });
+
+        document.querySelectorAll(".preset-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const p = btn.getAttribute("data-preset");
+            if (p === "us") {
+              getEl("a_return").value = 10;
+              getEl("a_inflation").value = 3;
+              getEl("a_mer").value = 0.03;
+              getEl("a_div").value = 1.5;
+            } else if (p === "world") {
+              getEl("a_return").value = 7;
+              getEl("a_inflation").value = 2.5;
+              getEl("a_mer").value = 0.05;
+              getEl("a_div").value = 2;
+            } else if (p === "dividend") {
+              getEl("a_return").value = 6;
+              getEl("a_inflation").value = 2;
+              getEl("a_mer").value = 0.1;
+              getEl("a_div").value = 4;
+            }
+            renderResults();
+          });
+        });
+
+        getEl("a_calc_goal_btn").addEventListener("click", () => {
+          const expM = clamp(getEl("a_expense_monthly").value, 0, 1e10, 0);
+          const swr = clamp(getEl("a_swr").value, 0.5, 20, 4) / 100;
+          const target = Math.round((expM * 12) / swr);
+          getEl("a_goal").value = target;
+          showToast(t("toast_goal_set"));
+          renderResults();
+        });
+
+        getEl("toggleCompareBtn").addEventListener("click", () => {
+          state.compareOpen = !state.compareOpen;
+          applyCompareUi();
+          renderResults();
+        });
+
+        getEl("resetBtn").addEventListener("click", () => {
+          if (!confirm(t("confirm_reset"))) return;
+          getEl("planNameInput").value = "";
+          applyDefaults(state.currentLang);
+          state.selectedYearIdx = -1;
+          try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+          showToast(t("toast_reset_done"));
+          renderResults();
+        });
+
+        getEl("chartModeNominal").addEventListener("click", () => {
+          state.chartMode = "nominal";
+          getEl("chartModeNominal").classList.add("active");
+          getEl("chartModeReal").classList.remove("active");
+          renderChart(state.lastResultA);
+          saveToLocalStorage();
+        });
+        getEl("chartModeReal").addEventListener("click", () => {
+          state.chartMode = "real";
+          getEl("chartModeReal").classList.add("active");
+          getEl("chartModeNominal").classList.remove("active");
+          renderChart(state.lastResultA);
+          saveToLocalStorage();
+        });
+
+        getEl("copyResultBtn").addEventListener("click", () => {
+          const r = state.lastResultA;
+          if (!r) return;
+          const summary = [
+            t("app_title"),
+            t("res_nominal_final") + ": " + formatMoney(r.nominalFinal),
+            t("res_real_prefix") + " " + formatMoney(r.realFinal),
+            t("res_after_tax") + ": " + formatMoney(r.afterTaxTotal),
+            t("res_swr") + ": " + formatMoney(r.swrAnnualReal) + " / yr",
+            buildShareUrl()
+          ].join("\n");
+          copyText(summary, t("toast_copied"));
+        });
+
+        getEl("csvBtn").addEventListener("click", exportCsv);
+        getEl("printBtn").addEventListener("click", () => window.print());
+        getEl("headerShareBtn").addEventListener("click", sharePlan);
+        getEl("resultShareBtn").addEventListener("click", sharePlan);
+
+        updateLanguage(state.langPref);
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
