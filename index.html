@@ -6,8 +6,8 @@
   <title>クイック複利＆配当FIREシミュレーター｜無料で登録不要の複利計算ツール</title>
   <meta name="description" content="無料で登録不要の複利計算・配当FIREシミュレーター。税金やインフレ調整、配当再投資(DRIP)、2パターン比較、CSV出力、A4印刷に対応した軽量・完全オフライン対応のブラウザ計算ツールです。">
   <meta name="robots" content="index, follow">
-  <!-- Google AdSense (審査有効化時はコメントアウト解除) -->
-  <!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8713063737815422" crossorigin="anonymous"></script> -->
+  <!-- Google AdSense -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8713063737815422" crossorigin="anonymous"></script>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -185,18 +185,13 @@
       gap: 8px;
     }
 
-    /* AdSense Slot (審査前ダミー表示禁止) */
+    /* AdSense Slot (高さ固定なし・レスポンシブ表示) */
     .ad-slot {
-      display: none;
+      display: block;
       width: 100%;
-      margin: 20px 0;
+      margin: 16px 0;
       text-align: center;
       overflow: hidden;
-    }
-
-    .ad-slot.ad-active {
-      display: block;
-      min-height: 90px;
     }
 
     /* Print Plan Name Field */
@@ -875,8 +870,15 @@
       <span data-i18n="disclaimer_banner">本ツールは投資助言ではなく、試算結果は参考値です。将来の運用成果・税務上の適合性は保証されず、利用に伴う責任はユーザー自身に帰属します。</span>
     </div>
 
-    <!-- 上部広告枠（審査前非表示） -->
-    <div class="ad-slot" id="ad-top"></div>
+    <!-- 上部広告枠 -->
+    <div class="ad-slot" id="ad-top">
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client="ca-pub-8713063737815422"
+           data-ad-slot="6346072913"
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+    </div>
 
     <!-- プラン名 / メモ欄（印刷時に見出しとして印字） -->
     <div class="plan-note-wrap">
@@ -1140,8 +1142,15 @@
       </div>
     </section>
 
-    <!-- 中部広告枠（審査前非表示） -->
-    <div class="ad-slot" id="ad-mid"></div>
+    <!-- 中部広告枠 -->
+    <div class="ad-slot" id="ad-mid">
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client="ca-pub-8713063737815422"
+           data-ad-slot="8178029333"
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+    </div>
 
     <!-- 解説記事・FAQ（AdSense審査対策・8言語連動） -->
     <article class="card article-section">
@@ -1974,6 +1983,60 @@ const DEFAULT_BY_LANG = {
           a_goal: 1000000, a_drip: true, a_expense_monthly: 3333,
           b_principal: 10000, b_monthly: 700, b_return: 7, b_years: 20,
           b_mer: 0.05, b_inflation: 2.5, b_tax: 15, b_div: 2, b_swr: 4, b_drip: true
+        },
+        zh: {
+          currency: "USD",
+          a_principal: 10000, a_monthly: 500, a_return: 7, a_years: 20,
+          a_mer: 0.05, a_freq: "monthly", a_timing: "begin", a_stepup: 0,
+          a_inflation: 2.5, a_tax: 15, a_div: 2, a_age: 30, a_swr: 4,
+          a_goal: 1000000, a_drip: true, a_expense_monthly: 3333,
+          b_principal: 10000, b_monthly: 700, b_return: 7, b_years: 20,
+          b_mer: 0.05, b_inflation: 2.5, b_tax: 15, b_div: 2, b_swr: 4, b_drip: true
+        },
+        ko: {
+          currency: "USD",
+          a_principal: 10000, a_monthly: 500, a_return: 7, a_years: 20,
+          a_mer: 0.05, a_freq: "monthly", a_timing: "begin", a_stepup: 0,
+          a_inflation: 2.5, a_tax: 15, a_div: 2, a_age: 30, a_swr: 4,
+          a_goal: 1000000, a_drip: true, a_expense_monthly: 3333,
+          b_principal: 10000, b_monthly: 700, b_return: 7, b_years: 20,
+          b_mer: 0.05, b_inflation: 2.5, b_tax: 15, b_div: 2, b_swr: 4, b_drip: true
+        },
+        es: {
+          currency: "EUR",
+          a_principal: 10000, a_monthly: 500, a_return: 7, a_years: 20,
+          a_mer: 0.05, a_freq: "monthly", a_timing: "begin", a_stepup: 0,
+          a_inflation: 2.5, a_tax: 19, a_div: 2, a_age: 30, a_swr: 4,
+          a_goal: 1000000, a_drip: true, a_expense_monthly: 3333,
+          b_principal: 10000, b_monthly: 700, b_return: 7, b_years: 20,
+          b_mer: 0.05, b_inflation: 2.5, b_tax: 19, b_div: 2, b_swr: 4, b_drip: true
+        },
+        pt: {
+          currency: "EUR",
+          a_principal: 10000, a_monthly: 500, a_return: 7, a_years: 20,
+          a_mer: 0.05, a_freq: "monthly", a_timing: "begin", a_stepup: 0,
+          a_inflation: 2.5, a_tax: 15, a_div: 2, a_age: 30, a_swr: 4,
+          a_goal: 1000000, a_drip: true, a_expense_monthly: 3333,
+          b_principal: 10000, b_monthly: 700, b_return: 7, b_years: 20,
+          b_mer: 0.05, b_inflation: 2.5, b_tax: 15, b_div: 2, b_swr: 4, b_drip: true
+        },
+        fr: {
+          currency: "EUR",
+          a_principal: 10000, a_monthly: 500, a_return: 7, a_years: 20,
+          a_mer: 0.05, a_freq: "monthly", a_timing: "begin", a_stepup: 0,
+          a_inflation: 2.5, a_tax: 30, a_div: 2, a_age: 30, a_swr: 4,
+          a_goal: 1000000, a_drip: true, a_expense_monthly: 3333,
+          b_principal: 10000, b_monthly: 700, b_return: 7, b_years: 20,
+          b_mer: 0.05, b_inflation: 2.5, b_tax: 30, b_div: 2, b_swr: 4, b_drip: true
+        },
+        de: {
+          currency: "EUR",
+          a_principal: 10000, a_monthly: 500, a_return: 7, a_years: 20,
+          a_mer: 0.05, a_freq: "monthly", a_timing: "begin", a_stepup: 0,
+          a_inflation: 2.5, a_tax: 26.375, a_div: 2, a_age: 30, a_swr: 4,
+          a_goal: 1000000, a_drip: true, a_expense_monthly: 3333,
+          b_principal: 10000, b_monthly: 700, b_return: 7, b_years: 20,
+          b_mer: 0.05, b_inflation: 2.5, b_tax: 26.375, b_div: 2, b_swr: 4, b_drip: true
         }
       };
 
@@ -2075,7 +2138,7 @@ const DEFAULT_BY_LANG = {
       }
 
       function getDefaultsForLang(lang) {
-        return lang === "ja" ? DEFAULT_BY_LANG.ja : DEFAULT_BY_LANG.en;
+        return DEFAULT_BY_LANG[lang] || DEFAULT_BY_LANG.en;
       }
 
       function applyDefaults(lang) {
@@ -2118,7 +2181,6 @@ const DEFAULT_BY_LANG = {
       function simulate(p) {
         const netTotalRate = Math.max(0, (p.annualReturnPct - p.merPct) / 100);
         const divRate = Math.max(0, p.divPct / 100);
-        // 配当再投資OFF時は配当分を差し引いたキャピタルゲインのみ複利運用（下限クランプ）
         const growthRate = p.drip ? netTotalRate : Math.max(0, netTotalRate - divRate);
         const inflationRate = Math.max(0, p.inflationPct / 100);
         const taxRate = Math.max(0, Math.min(0.6, p.taxPct / 100));
@@ -2139,7 +2201,6 @@ const DEFAULT_BY_LANG = {
         let fireMonth = null;
 
         for (let y = 1; y <= maxSimYears; y++) {
-          const yearStartBal = balance;
           let yearContrib = 0;
           let yearGain = 0;
           let yearDivAfterTax = 0;
@@ -2178,7 +2239,6 @@ const DEFAULT_BY_LANG = {
               }
             }
           } else {
-            // 年次複利
             const annualContrib = currentMonthly * 12;
             if (p.timing === "begin") {
               balance += annualContrib;
@@ -2452,9 +2512,7 @@ const DEFAULT_BY_LANG = {
             data.fields[id] = el.type === "checkbox" ? el.checked : el.value;
           });
           localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-        } catch (e) {
-          // シークレットモードや容量制限時もアプリを停止させない
-        }
+        } catch (e) {}
       }
 
       function loadFromLocalStorage() {
@@ -2639,6 +2697,15 @@ const DEFAULT_BY_LANG = {
         }
       }
 
+      function initAds() {
+        try {
+          const insList = document.querySelectorAll("ins.adsbygoogle");
+          insList.forEach(() => {
+            (window.adsbygoogle = window.adsbygoogle || []).push({});
+          });
+        } catch (e) {}
+      }
+
       function init() {
         const loadedStorage = loadFromLocalStorage();
         const resolved = state.langPref === "auto" ? detectLang() : state.langPref;
@@ -2653,7 +2720,6 @@ const DEFAULT_BY_LANG = {
           getEl("chartModeNominal").classList.remove("active");
         }
 
-        // イベントバインド
         getEl("langSelect").addEventListener("change", (e) => {
           updateLanguage(e.target.value);
         });
@@ -2756,6 +2822,7 @@ const DEFAULT_BY_LANG = {
         getEl("resultShareBtn").addEventListener("click", sharePlan);
 
         updateLanguage(state.langPref);
+        initAds();
       }
 
       init();
